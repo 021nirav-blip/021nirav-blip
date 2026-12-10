@@ -79,7 +79,7 @@
     .top-action,.top-chip { border:0;background:transparent;color:var(--muted);padding:5px 7px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap; }
     .top-action:hover,.top-chip:hover,.top-action[aria-expanded="true"] { color:var(--text);background:rgba(75,225,244,.09); }
     .brand-mark { color:var(--cyan);font-weight:700;letter-spacing:.12em; }
-    .top-title { color:#d8e9f1; }
+    .top-title { color:#d8e9f1;white-space:nowrap; }
     .top-dot { width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan); }
     .status-pill { color:var(--muted);display:flex;align-items:center;gap:5px; }
     .status-pill .icon { width:14px;height:14px; }
@@ -192,7 +192,7 @@
     .skill-list { display:flex;flex-wrap:wrap;gap:7px; }.skill-chip { font:10px var(--font-mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:rgba(9,35,51,.72);color:#c7dbe4; }
     .timeline { position:relative;margin:16px 0 0 5px;padding-left:20px;border-left:1px solid var(--line-strong); }.timeline-item { position:relative;padding:0 0 22px; }.timeline-item::before { content:"";position:absolute;left:-25px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan); }.timeline-item .date { color:var(--gold);font:9px var(--font-mono);letter-spacing:.1em; }.timeline-item h3 { margin:6px 0; }
     .project-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px; }.project-card { border:1px solid var(--line);border-radius:9px;background:linear-gradient(145deg,rgba(17,44,61,.8),rgba(6,20,32,.9));padding:15px;min-height:190px;display:flex;flex-direction:column; }.project-card .project-code { color:var(--gold);font:9px var(--font-mono);letter-spacing:.12em; }.project-card h3 { margin:10px 0 5px;font-size:16px; }.project-card p { font-size:11px;margin:0 0 12px; }.project-card .tag-row { display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;margin-bottom:12px; }.project-card a { font:600 10px var(--font-mono); }
-    .file-browser { display:grid;grid-template-columns:150px 1fr;gap:14px;min-height:280px; }.file-sidebar { border-right:1px solid var(--line);padding-right:12px; }.file-nav { display:block;width:100%;text-align:left;border:0;background:transparent;color:#9bb3c0;padding:8px;border-radius:5px;font:10px var(--font-mono);cursor:pointer; }.file-nav.active,.file-nav:hover { background:var(--cyan-soft);color:var(--cyan); }.file-list { display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;align-content:start; }.file-item { padding:12px 8px;border:1px solid transparent;border-radius:7px;background:rgba(17,45,63,.38);color:#cce0e8;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:10px var(--font-mono); }.file-item:hover { border-color:var(--line-strong);background:var(--cyan-soft); }.file-item .icon { width:26px;height:26px;color:var(--cyan); }
+    .file-browser { display:grid;grid-template-columns:150px 1fr;gap:14px;min-height:280px; }.file-sidebar { border-right:1px solid var(--line);padding-right:12px; }.file-nav { display:block;width:100%;text-align:left;border:0;background:transparent;color:#9bb3c0;padding:8px;border-radius:5px;font:10px var(--font-mono);cursor:pointer; }.file-nav.active,.file-nav:hover { background:var(--cyan-soft);color:var(--cyan); }.file-list { display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;align-content:start; }.file-item { padding:12px 8px;border:1px solid transparent;border-radius:7px;background:rgba(17,45,63,.38);color:#cce0e8;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:10px var(--font-mono); }.file-item:hover { border-color:var(--line-strong);background:var(--cyan-soft); }.file-item .icon { width:26px;height:26px;color:var(--cyan); }.file-item span { overflow-wrap:anywhere;max-width:100%;text-align:center; }
     .browser-bar { display:flex;align-items:center;gap:7px;padding:8px;border:1px solid var(--line);border-radius:7px;background:rgba(1,10,18,.55);font:10px var(--font-mono);color:var(--muted); }.browser-bar .url { flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }.browser-link { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 3px;border-bottom:1px solid var(--line); }.browser-link strong { display:block;font-size:12px; }.browser-link small { color:var(--muted);font:9px var(--font-mono); }
     .contact-row { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line); }.contact-row .contact-main { min-width:0; }.contact-row small { display:block;color:var(--muted-2);font:9px var(--font-mono);text-transform:uppercase;letter-spacing:.12em; }.contact-row strong { display:block;margin-top:4px;font-size:12px;word-break:break-word; }
     .setting-row { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line); }.setting-row strong { display:block;font-size:11px; }.setting-row small { color:var(--muted);font-size:10px; }.setting-row select,.setting-row input { max-width:170px;background:#071521;color:var(--text);border:1px solid var(--line-strong);border-radius:6px;padding:7px;font:10px var(--font-mono); }
@@ -203,7 +203,18 @@
     .terminal-output { flex:1;min-height:0;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#b4cbd5;scrollbar-width:thin; }
     .term-line { margin:0 0 5px; }.term-command { color:#f2f8fb; }.term-muted { color:var(--muted); }.term-good { color:#83dfb0; }.term-warn { color:var(--gold); }.term-error { color:var(--red); }
     .terminal-input-row { display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);margin-top:9px; }.terminal-input-row label { color:var(--cyan);white-space:nowrap; }.terminal-input { flex:1;min-width:0;background:transparent;border:0;outline:0!important;color:#f1fbff;font:11px var(--font-mono);user-select:text; }.terminal-input::placeholder { color:#536f80; }
-    .resume-frame { width:100%;height:min(62vh,560px);min-height:340px;border:1px solid var(--line-strong);border-radius:8px;background:#fff; }
+    .resume-doc { background:#f8fafc;color:#33475e;border:1px solid var(--line-strong);border-radius:8px;padding:6px 24px 18px;font-size:12px;line-height:1.75;box-shadow:inset 0 0 0 1px #fff; }
+    .resume-doc p { color:#3d4e5e; }
+    .resume-doc .r-name { font-size:27px;letter-spacing:-.02em;color:#2f4bd7;margin:14px 0 2px; }
+    .resume-doc .r-rule { width:110px;height:4px;border-radius:4px;background:linear-gradient(90deg,#4f7cff,#8b4fd8);margin:4px 0 12px; }
+    .resume-doc .r-contact { margin:0; }
+    .resume-doc .r-contact a { color:#2563eb; }
+    .resume-doc h3 { margin:24px 0 8px;font-size:15px;color:#33475e;border-bottom:2px solid #dbe4ef;padding-bottom:5px; }
+    .resume-doc h4 { margin:13px 0 1px;font-size:13px;color:#111827; }
+    .resume-doc .r-sub { color:#5b6b7c;margin:0 0 5px;font-style:italic; }
+    .resume-doc .r-date { float:right;color:#5b6b7c;font-weight:400;font-style:normal; }
+    .resume-doc ul { margin:4px 0 8px;padding-left:18px;color:#3d4e5e; }
+    .resume-doc li { margin:3px 0; }
     .jarvis-panel { display:flex;align-items:center;gap:18px;padding:15px;border:1px solid var(--line);border-radius:9px;background:linear-gradient(110deg,rgba(22,76,94,.33),rgba(8,21,34,.8)); }.jarvis-orb { width:66px;height:66px;flex:none;border-radius:50%;border:1px solid var(--cyan);display:grid;place-items:center;color:var(--cyan);box-shadow:0 0 25px rgba(75,225,244,.18),inset 0 0 19px rgba(75,225,244,.13); }.jarvis-orb .icon { width:30px;height:30px; }.jarvis-panel h3 { color:var(--cyan);font:600 11px var(--font-mono);letter-spacing:.12em; }.jarvis-panel p { margin:4px 0 0;font-size:10px; }
 
     /* Activities, quick settings and notifications */
@@ -253,12 +264,32 @@
     .resize-handle { position:absolute;right:2px;bottom:2px;width:16px;height:16px;cursor:nwse-resize;touch-action:none;opacity:.55; }.resize-handle::before { content:"";position:absolute;right:3px;bottom:3px;width:8px;height:8px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan); }
 
     @media (max-width:850px) { .reactor-wrap { width:38vw;right:20px;opacity:.45; }.desktop-intro { left:clamp(78px,13vw,130px);top:26vh;max-width:360px; }.desktop-intro h1 { font-size:clamp(30px,7vw,48px); }.hud-corner { display:none; }.top-center { display:none; } }
+    @media (max-width:700px) { .top-title { display:none; } }
     @media (max-width:620px) {
       .topbar { padding:0 7px; }.top-right { gap:2px; }.top-right .status-pill,.top-right .hide-mobile { display:none; }.brand-mark { font-size:9px; }.top-title { display:none; }.clock-button { min-width:auto;font-size:10px; }
       .dock { top:auto;left:50%;transform:translateX(-50%);bottom:9px;width:auto;height:57px;flex-direction:row;padding:6px 8px;border-radius:15px;gap:4px;max-width:calc(100vw - 18px); }.dock-button { width:39px;height:39px; }.dock-button::before { display:none; }.dock-spacer,.dock-rule { display:none; }.dock-button .icon { width:19px;height:19px; }
-      .desktop-area { inset:calc(var(--topbar) + 8px) 6px 72px 6px; }.desktop-icons { left:8px;top:8px;grid-template-columns:66px;gap:5px; }.desktop-icon { width:62px;min-height:63px;font-size:9px; }.desktop-icon .icon { width:23px;height:23px; }.desktop-intro { top:29vh;left:80px;right:10px;max-width:none; }.desktop-intro h1 { font-size:clamp(29px,9vw,42px); }.desktop-intro p { font-size:11px; }.desktop-meta { gap:8px;font-size:8px; }.reactor-wrap { top:39%;right:-42px;width:65vw;opacity:.23; }
+      .desktop-area { inset:calc(var(--topbar) + 8px) 6px 72px 6px; }.desktop-icons { left:8px;top:8px;grid-template-columns:66px;gap:5px; }.desktop-icon { width:62px;min-height:63px;font-size:9px; }.desktop-icon .icon { width:23px;height:23px; }.desktop-intro { top:24vh;left:80px;right:10px;max-width:none; }.desktop-intro h1 { font-size:clamp(29px,9vw,42px); }.desktop-intro p { font-size:11px; }.desktop-meta { gap:8px;font-size:8px; }.reactor-wrap { top:39%;right:-42px;width:65vw;opacity:.23; }
       .app-window { left:7px!important;top:7px!important;width:calc(100% - 14px)!important;height:calc(100% - 14px)!important;min-width:0;min-height:0;border-radius:10px; }.app-window.maximized { left:7px!important;top:7px!important;width:calc(100% - 14px)!important;height:calc(100% - 14px)!important; }.window-titlebar { height:42px;min-height:42px; }.window-tag { display:none; }.window-content { padding:17px 15px 23px; }.project-list,.data-grid { grid-template-columns:1fr; }.info-grid { grid-template-columns:1fr 1fr; }.file-browser { grid-template-columns:104px 1fr; }.file-list { grid-template-columns:repeat(2,minmax(0,1fr)); }.resize-handle { display:none; }
-      .overlay { padding:10px; }.overlay-panel { padding:15px;max-height:94%; }.launcher-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }.launcher-app { min-height:85px;font-size:10px; }.quick-panel { top:41px;right:7px; }.calendar-panel { right:7px;top:41px; }.toast-stack { right:8px;bottom:76px; }
+      .overlay { padding:10px; }.overlay-panel { padding:15px;max-height:94%; }.launcher-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }.launcher-app { min-height:85px;font-size:10px; }.quick-panel { top:41px;right:7px; }.calendar-panel { right:7px;top:41px; }.toast-stack { right:8px;bottom:76px; }.toast { min-width:0;max-width:calc(100vw - 24px);padding:8px 10px; }.toast span { font-size:9px; }
+      html[data-theme="ironman"] .reactor-wrap,html[data-theme="workshop"] .reactor-wrap { right:-10px;width:58vw;opacity:.65; }
+    }
+    /* Short viewports (landscape phones, split-screen): the 5-icon column is
+       taller than the screen and the intro collides with the dock. Use a
+       2-column icon grid, shift the intro right of it, shrink the headline. */
+    @media (max-height:560px) {
+      .desktop-icons { grid-template-columns:repeat(2,64px);gap:6px;top:8px; }
+      .desktop-icon { width:60px;min-height:56px;padding:5px 3px;font-size:9px; }
+      .desktop-icon .icon { width:21px;height:21px; }
+      .desktop-intro { left:156px;top:max(48px,13vh); }
+      .desktop-intro h1 { font-size:clamp(26px,4.5vw,42px);margin:10px 0 6px; }
+      .desktop-intro p { font-size:12px;line-height:1.65; }
+      .intro-line { margin:12px 0; }
+    }
+    @media (max-width:620px) and (max-height:560px) {
+      .desktop-icons { grid-template-columns:repeat(2,56px);left:6px;top:6px; }
+      .desktop-icon { width:54px;min-height:52px; }
+      .desktop-intro { left:132px;top:14vh; }
+      .desktop-intro h1 { font-size:clamp(24px,7vw,34px); }
     }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; } }
     html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { animation:none!important;transition:none!important; }
@@ -663,7 +694,30 @@
         case 'contact': return `<div class="window-kicker">COMMUNICATIONS // CHANNELS OPEN</div><h2>Establish contact</h2><p>Use the verified contact destinations below.</p><div class="contact-row"><div class="contact-main"><small>Email</small><strong>${profile.email}</strong></div><button class="action-btn" data-copy="${profile.email}">COPY</button></div><div class="contact-row"><div class="contact-main"><small>GitHub</small><strong>${profile.handle}</strong></div><a class="action-btn" href="${profile.github}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="contact-row"><div class="contact-main"><small>LinkedIn</small><strong>Nirav Sharma</strong></div><a class="action-btn" href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="contact-row"><div class="contact-main"><small>Resume</small><strong>NiravSharmaResume.pdf</strong></div><button class="action-btn" data-open-app="resume">OPEN ↗</button></div><div class="action-row"><a class="action-btn" href="mailto:${profile.email}">SEND EMAIL ↗</a><a class="action-btn secondary" href="${profile.resume}" download="NiravSharmaResume.pdf">DOWNLOAD RESUME ↓</a></div>`;
         case 'jarvis': return `<div class="window-kicker">STARK AI INTERFACE // LOCAL BRIEFING</div><div class="jarvis-panel"><div class="jarvis-orb">${svg('spark')}</div><div><h3>J.A.R.V.I.S. ONLINE</h3><p>Just A Rather Very Intelligent System — portfolio briefing module.</p></div></div><div class="section-rule"></div><h2>Good day.</h2><p>I can provide a spoken summary of this portfolio using your browser's built-in speech engine. This module does not connect to a remote AI model or microphone.</p><div class="data-grid"><div class="data-card"><small>Operator</small><strong>Nirav Sharma</strong><p>B.Tech CSE · JECRC University</p></div><div class="data-card"><small>Current focus</small><strong>AI + Open Source</strong><p>Developer tools and full-stack projects</p></div></div><div class="action-row"><button class="action-btn" data-voice-briefing>▶ PLAY VOICE BRIEFING</button><button class="action-btn secondary" data-open-app="projects">OPEN PROJECTS</button></div><p class="muted mono" id="voiceStatus" style="margin-top:12px">VOICE ENGINE: ${('speechSynthesis' in window)?'AVAILABLE':'NOT AVAILABLE IN THIS BROWSER'}</p>`;
         case 'terminal': return `<div class="window-kicker">LOCAL CONSOLE // PORTFOLIO COMMANDS</div><div class="terminal-shell"><div class="terminal-output" aria-live="polite"></div><div class="terminal-input-row"><label>${preferences.theme==='ironman'?'nirav@ironman:~$':'nirav@stark-os:~$'}</label><input class="terminal-input" type="text" autocomplete="off" spellcheck="false" placeholder="type help to begin" aria-label="Terminal command" /></div></div>`;
-        case 'resume': return `<div class="window-kicker">PERSONNEL FILE // PDF</div><h2>Resume — Nirav Sharma</h2><p class="mono muted">${profile.resume}</p><iframe class="resume-frame" src="${profile.resume}" title="Nirav Sharma resume (PDF)"></iframe><div class="action-row"><a class="action-btn" href="${profile.resume}" target="_blank" rel="noopener noreferrer">OPEN PDF ↗</a><a class="action-btn secondary" href="${profile.resume}" download="NiravSharmaResume.pdf">DOWNLOAD ↓</a><button class="action-btn secondary" data-open-app="contact">CONTACT</button></div><p class="muted mono">If the preview stays blank in your browser, use OPEN PDF or DOWNLOAD above.</p>`;
+        case 'resume': return `<div class="window-kicker">PERSONNEL FILE // RENDERED VIEWER</div>
+          <div class="action-row" style="margin:0 0 14px"><a class="action-btn" href="${profile.resume}" target="_blank" rel="noopener noreferrer">OPEN PDF ↗</a><a class="action-btn secondary" href="${profile.resume}" download="NiravSharmaResume.pdf">DOWNLOAD PDF ↓</a><button class="action-btn secondary" data-open-app="contact">CONTACT</button></div>
+          <article class="resume-doc" aria-label="Resume of Nirav Sharma">
+            <h2 class="r-name">Resume</h2><div class="r-rule"></div>
+            <h4 style="margin-top:0">Nirav Sharma</h4>
+            <p class="r-contact"><a href="mailto:${profile.email}">${profile.email}</a> | <a href="${profile.github}" target="_blank" rel="noopener noreferrer">github.com/021nirav-blip</a> | <a href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">linkedin.com/in/nirav-sharma-243258382</a></p>
+            <h3>Skills</h3>
+            <p><strong>Languages:</strong> JavaScript, TypeScript<br/><strong>Frontend:</strong> React.js, Next.js, React Native, HTML, CSS<br/><strong>AI Systems &amp; Tools:</strong> Gemini API, LLM Integration, RAG Systems, Cursor, OpenCode, Claude Code, Antigravity<br/><strong>Testing &amp; Version Control:</strong> Git, Jest, React Testing Library</p>
+            <h3>Projects</h3>
+            <h4>Lazy Notes <span class="r-date">2026</span></h4><p class="r-sub">AI-Powered Handwriting to Text</p>
+            <ul><li>Built an AI-powered handwriting-to-text web app using the Gemma 4 31B API, converting messy student notes into clean, readable text instantly.</li><li>Designed a responsive React interface enabling seamless note upload and real-time AI transcription, targeted at time-pressed students.</li><li>Tech stack: React, TypeScript, JavaScript, Gemini API</li></ul>
+            <h4>FoodPolicer <span class="r-date">2026</span></h4><p class="r-sub">AI-Powered Food Intelligence App</p>
+            <ul><li>Built an AI-powered food intelligence app that analyzes packaged food ingredients and gives a personalized health score in seconds.</li><li>Developed a smart weekly “Junk Budget” tracker for cumulative unhealthy food intake based on eating habits and portion size.</li><li>Personalized recommendations using allergies, dietary preferences, and ongoing health conditions.</li><li>Designed a “Good, Bad &amp; Ugly” ingredient breakdown to simplify nutrition labels.</li><li>Tech stack: React Native, Expo, TypeScript, Next.js, Postgres, Gemini API, Google ML Kit</li></ul>
+            <h3>Open Source Contributions</h3>
+            <h4>Sugar Labs — Music Blocks <span class="r-date">Jan 2026 – Present</span></h4><p class="r-sub">Open-source visual programming platform for music and creative coding · <a href="${profile.musicBlocks}" target="_blank" rel="noopener noreferrer">sugarlabs/musicblocks</a></p>
+            <ul><li>Contributed fixes and improvements across audio, UI, and core functionality in a large open-source codebase.</li><li>Improved reliability and UX by resolving bugs in sound handling, widgets, and interactive workflows.</li><li>Enhanced performance and code quality through search optimizations, memory leak fixes, and stronger test coverage.</li><li>Tech stack: JavaScript, HTML, CSS, Tone.js, Jest</li></ul>
+            <h3>Education</h3>
+            <h4>JECRC University <span class="r-date">2025 – 2029</span></h4><p class="r-sub">B.Tech in Computer Science Engineering · Jaipur, India</p>
+            <h4>Pioneer Senior Secondary School <span class="r-date">2024</span></h4><p class="r-sub">Class XII — RBSE (Science) · Rajasthan, India</p>
+            <h4>New Look Central School, Partapur <span class="r-date">2022</span></h4><p class="r-sub">Class X — CBSE · Rajasthan, India</p>
+            <h3>Extracurricular</h3>
+            <ul><li>Won a Gold Medal in the SOF Math Olympiad</li><li>Represented at the district level in cricket</li><li>Represented at the district level in kabaddi</li></ul>
+          </article>
+          <p class="muted mono" style="margin-top:12px">Rendered in-browser from ${profile.resume} — use DOWNLOAD PDF for the original file.</p>`;
         case 'settings': return `<div class="window-kicker">CONTROL CENTER // PERSONALIZATION</div><h2>System settings</h2><p>Customize the browser-based Stark desktop. Preferences are stored on this device.</p><div class="setting-row"><div><strong>Visual profile</strong><small>Color and interface treatment</small></div><select id="themeSelect"><option value="stark">Stark HUD / J.A.R.V.I.S.</option><option value="ironman">Iron Man / Armor</option><option value="stealth">Stealth Blue</option><option value="workshop">Workshop Amber</option></select></div><div class="setting-row"><div><strong>Desktop environment</strong><small>Background atmosphere</small></div><select id="wallpaperSelect"><option value="reactor">Arc Reactor</option><option value="blueprint">Blueprint</option><option value="hangar">Workshop Hangar</option></select></div><div class="setting-row"><div><strong>Reduce animation</strong><small>Turn off non-essential motion</small></div><button class="toggle" id="motionToggle" type="button" aria-label="Toggle reduced motion" aria-pressed="${!!preferences.reduceMotion}"></button></div><div class="section-rule"></div><div class="window-kicker">SESSION INFORMATION</div><div class="info-grid"><div class="info-tile"><small>Environment</small><strong>Browser-based Linux UI simulation</strong></div><div class="info-tile"><small>Persistence</small><strong>Local browser storage</strong></div><div class="info-tile"><small>Network</small><strong id="settingsNetwork">${navigator.onLine?'Online':'Offline'}</strong></div><div class="info-tile"><small>Execution</small><strong>Portfolio command sandbox</strong></div></div>`;
         case 'readme': return `<div class="window-kicker">WELCOME // OPERATOR GUIDE</div><h2>Welcome to Stark OS</h2><p>This is Nirav Sharma's portfolio presented as a Linux desktop environment. Use the dock, desktop shortcuts or Activities to open applications.</p><div class="info-grid"><div class="info-tile"><small>Launch apps</small><strong>Activities or dock icons</strong></div><div class="info-tile"><small>Open terminal</small><strong>Ctrl + Alt + T</strong></div><div class="info-tile"><small>Search apps</small><strong>Ctrl + K</strong></div></div><div class="action-row"><button class="action-btn" data-open-app="terminal">OPEN TERMINAL</button><button class="action-btn secondary" data-open-app="about">ABOUT NIRAV</button></div>`;
         default: return `<h2>Application unavailable</h2><p>This app is not part of the portfolio environment.</p>`;
@@ -723,6 +777,22 @@
       });
     }
     function toggleMaximize(id) { const item=appWindows.get(id);if(!item)return;item.el.classList.toggle('maximized');focusWindow(id); }
+    // Windows keep creation-time inline left/top; re-clamp on resize so a
+    // shrink/rotation can't strand the titlebar controls off-screen.
+    let resizeRaf=null;
+    window.addEventListener('resize',()=>{
+      if(resizeRaf)return;
+      resizeRaf=requestAnimationFrame(()=>{resizeRaf=null;
+        if(isSmall())return;
+        const area=windowsLayer.getBoundingClientRect();
+        for(const item of appWindows.values()){
+          const el=item.el;
+          if(el.classList.contains('maximized')||!el.style.left)continue;
+          el.style.left=Math.max(0,Math.min(parseFloat(el.style.left)||0,Math.max(0,area.width-el.offsetWidth)))+'px';
+          el.style.top=Math.max(0,Math.min(parseFloat(el.style.top)||0,Math.max(0,area.height-el.offsetHeight)))+'px';
+        }
+      });
+    });
     function bindWindow(el,id) {
       el.addEventListener('pointerdown',()=>focusWindow(id));
       el.addEventListener('click',e=>{
@@ -974,7 +1044,7 @@
           case 'history': history.forEach((h,i)=>line(`${String(i+1).padStart(2,'0')}  ${h}`));break;
           case 'echo': line(args.join(' '));break;
           case 'education': line(profile.degree+' · '+profile.years,'term-good');line(profile.university,'term-good');line('Focus: '+profile.focus);break;
-          case 'resume': case 'cv': line('NIRAV SHARMA — '+profile.email+' | github.com/021nirav-blip | linkedin.com/in/nirav-sharma-243258382','term-good');line('Skills: JavaScript, TypeScript · React, Next.js, React Native, HTML, CSS · Gemini API, LLM Integration, RAG · Git, Jest, React Testing Library');line('Projects: Lazy Notes — AI handwriting-to-text (React/TypeScript/Gemma); FoodPolicer — AI food intelligence, Junk Budget tracker (React Native, Expo, Next.js, Postgres, Gemini API)');line('Open source: Sugar Labs Music Blocks (Jan 2026–Present) — audio/UI fixes, search optimization, memory-leak fixes, tests');line(profile.degree+' ('+profile.years+'), '+profile.university);window.open(profile.resume,'_blank','noopener,noreferrer');line('Opening NiravSharmaResume.pdf in a new tab. Full PDF: open resume (embedded viewer) or download','term-good');break;
+          case 'resume': case 'cv': line('NIRAV SHARMA — '+profile.email+' | github.com/021nirav-blip | linkedin.com/in/nirav-sharma-243258382','term-good');line('Skills: JavaScript, TypeScript · React, Next.js, React Native, HTML, CSS · Gemini API, LLM Integration, RAG · Git, Jest, React Testing Library');line('Projects: Lazy Notes — AI handwriting-to-text (React/TypeScript/Gemma); FoodPolicer — AI food intelligence, Junk Budget tracker (React Native, Expo, Next.js, Postgres, Gemini API)');line('Open source: Sugar Labs Music Blocks (Jan 2026–Present) — audio/UI fixes, search optimization, memory-leak fixes, tests');line(profile.degree+' ('+profile.years+'), '+profile.university);window.open(profile.resume,'_blank','noopener,noreferrer');line('Opening NiravSharmaResume.pdf in a new tab. Full PDF: open resume (rendered viewer) or download','term-good');break;
           case 'download': {const a=document.createElement('a');a.href=profile.resume;a.download='NiravSharmaResume.pdf';document.body.append(a);a.click();a.remove();line('Downloading NiravSharmaResume.pdf','term-good');break;}
           case 'socials': case 'links': line('Email:    '+profile.email,'term-good');line('GitHub:   '+profile.github,'term-good');line('LinkedIn: '+profile.linkedin,'term-good');line('Portfolio:'+profile.portfolio,'term-good');break;
           case 'portfolio': window.open(profile.portfolio,'_blank','noopener,noreferrer');line('Opening portfolio on GitHub Pages in a new tab.','term-good');break;
