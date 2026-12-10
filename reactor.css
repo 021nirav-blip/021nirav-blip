@@ -1,0 +1,91 @@
+/* Desktop arc reactor: inline SVG + CSS only. All colors come from the
+   per-theme --reactor* variables below, so stark/stealth recolor the
+   same markup (ironman/workshop swap in their own widgets).
+   Reduced motion is handled globally in
+   index.html (prefers-reduced-motion + html.reduce-motion kill every
+   animation, including these SVG group transforms). */
+
+html[data-theme="stark"] {
+  --reactor:#4be1f4; --reactor-core:#78e6f8; --reactor-hot:#e8feff;
+  --reactor-accent:#ffbd68;
+  --reactor-dim:rgba(75,225,244,.34); --reactor-faint:rgba(75,225,244,.15);
+  --reactor-glow:rgba(75,225,244,.55);
+}
+html[data-theme="stealth"] {
+  --reactor:#83baff; --reactor-core:#a8ccff; --reactor-hot:#eef6ff;
+  --reactor-accent:#c7a8ff;
+  --reactor-dim:rgba(131,186,255,.34); --reactor-faint:rgba(131,186,255,.15);
+  --reactor-glow:rgba(131,186,255,.5);
+}
+html[data-theme="workshop"] {
+  --reactor:#ffc071; --reactor-core:#ffd9a0; --reactor-hot:#fff6e0;
+  --reactor-accent:#ffe29a;
+  --reactor-dim:rgba(255,192,113,.36); --reactor-faint:rgba(255,192,113,.16);
+  --reactor-glow:rgba(255,192,113,.5);
+}
+/* Ironman/armor profile swaps the Jarvis heart for a helmet that draws
+   itself on loop (reference: codepen.io/kotAPI/pen/PPdeWb). */
+html:not([data-theme="stark"]) .desktop-reactor,
+html:not([data-theme="stark"]) .reactor-label,
+html:not([data-theme="stark"]) .reactor-wrap::before { display:none; }
+.ironman-helmet { display:none;height:92%;width:auto;aspect-ratio:236/342;overflow:visible; }
+html[data-theme="ironman"] .ironman-helmet { display:block; }
+.im-path { fill:none;stroke:#c81f1f;stroke-width:2;stroke-dasharray:1940;stroke-dashoffset:0;fill-opacity:1;animation:imdraw 10s ease-in-out infinite; }
+.im-eye { fill:var(--gold); }
+@keyframes imdraw {
+  0% { stroke-dashoffset:1940;fill-opacity:0; }
+  30% { fill-opacity:0; } 31% { fill-opacity:1; } 32% { fill-opacity:0; }
+  33% { fill-opacity:1; } 34% { fill-opacity:0; } 35% { fill-opacity:1; }
+  50% { stroke-dashoffset:0; }
+  90% { stroke-dashoffset:0;fill-opacity:1; }
+  100% { stroke-dashoffset:1940;fill-opacity:0; }
+}
+
+.reactor-wrap { position:absolute;right:clamp(18px,8vw,130px);top:50%;width:min(35vw,420px);aspect-ratio:1;transform:translateY(-48%);display:grid;place-items:center;opacity:.9;pointer-events:none;z-index:0; }
+.reactor-wrap::before { content:"";position:absolute;inset:0;border:1px solid var(--reactor-faint);border-radius:50%;box-shadow:0 0 35px var(--reactor-glow),inset 0 0 32px var(--reactor-glow);opacity:.35; }
+.desktop-reactor { width:88%;height:88%;display:block;overflow:visible; }
+.reactor-label { position:absolute;bottom:6%;right:0;color:var(--reactor);opacity:.6;font:9px var(--font-mono);letter-spacing:.2em; }
+
+/* Layer paint */
+.d-main { stroke:var(--reactor); }
+.d-accent { stroke:var(--reactor-accent); }
+.d-dim { stroke:var(--reactor-dim); }
+.d-faint { stroke:var(--reactor-faint); }
+.d-fill { fill:var(--reactor); }
+.d-fill-hot { fill:var(--reactor-hot); }
+
+/* Motion: view-box centre origin (size-independent, per research §2).
+   Only transform/opacity animate, so every layer stays on the compositor. */
+.d-rot,.d-core { transform-box:view-box;transform-origin:center; }
+.d-rot { animation:dspin var(--t,70s) linear infinite; }
+.d-rot.rev { animation-direction:reverse; }
+.d-core { animation:dpulse 3.2s ease-in-out infinite; }
+.d-halo { animation:dhalo 3.2s ease-in-out infinite; }
+@keyframes dspin { to { transform:rotate(360deg); } }
+@keyframes dpulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.045); } }
+@keyframes dhalo { 0%,100% { opacity:.08; } 50% { opacity:.2; } }
+
+/* Stealth-blue profile: pen JojjNeG Jarvis rings only (lines/3D/HUD removed),
+   SMIL converted to CSS, pen colours/glow/text kept verbatim. */
+.stealth-jarvis { display:none;width:100%;height:100%;overflow:visible; }
+html[data-theme="stealth"] .stealth-jarvis { display:block; }
+.sd-outer { stroke:#1b0bf4;opacity:.8; }
+.sd-c1 { stroke:#05d3fd; }
+.sd-c2 { stroke:#00f2ff; }
+.sd-c3 { stroke:#b4f6fb; }
+.sd-path { stroke:#06deb3; }
+.sd-fill { fill:#04a3f2; }
+.sd-fill-hot { fill:#03bbf8; }
+.sd-glowband { filter:drop-shadow(0 0 6px rgba(0,213,255,.8)); }
+.sd-text { fill:#ece7ee;font:700 30px Arial,Helvetica,sans-serif;letter-spacing:1.5px; }
+.sd-rot { transform-box:view-box;transform-origin:center;animation:dspin var(--t,12s) var(--e,cubic-bezier(.5,0,.5,1)) infinite; }
+.sd-rot.rev { animation-direction:reverse; }
+.sd-p { transform-box:fill-box;transform-origin:center;animation:sdp var(--t,8s) ease-in-out infinite; }
+.sd-dyn { animation:sddash 6s ease-in-out infinite alternate; }
+@keyframes sdp { 0%,100% { transform:scale(var(--s1,.98)); } 50% { transform:scale(var(--s2,1.02)); } }
+@keyframes sddash { from { stroke-dasharray:7 10; } to { stroke-dasharray:10 7; } }
+
+/* Workshop/ember profile: animated ironAssemble.svg referenced as an
+   <img> (its frame-stepped CSS animation lives inside the file). */
+.workshop-assemble { display:none;height:92%;width:auto;aspect-ratio:436/480; }
+html[data-theme="workshop"] .workshop-assemble { display:block; }
