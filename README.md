@@ -13,6 +13,14 @@ I'm not a hero — I'm a highly-armoured *developer*.
 > *"Sometimes you gotta run before you can walk"*  
 > Me, shipping v1 before it's perfect.
 
+<div align="center">
+  <a href="https://021nirav-blip.github.io/021nirav-blip/">
+    <img src="https://img.shields.io/badge/VISIT_MY_PORTFOLIO-0284c7?style=for-the-badge&logo=githubpages&logoColor=white" height="40" alt="Visit my portfolio — Stark OS" />
+  </a>
+  <br/>
+  <sub>⚡ <b>Stark OS portfolio</b> — click above to boot it right in your browser ⚡</sub>
+</div>
+
 ---
 
 ## 👋 Hi, I'm Nirav Sharma
@@ -89,7 +97,7 @@ I'm not a hero — I'm a highly-armoured *developer*.
 ### 📫 Ping JARVIS & Connect
 
 [![GitHub](https://img.shields.io/badge/-GitHub-181717?logo=github&logoColor=white)](https://github.com/021nirav-blip)
-[![Portfolio](https://img.shields.io/badge/-Portfolio-0a192f?logo=vercel&logoColor=white)](https://021nirav-blip.github.io/021nirav-blip/)
+[![Portfolio](https://img.shields.io/badge/-Portfolio-0284c7?logo=githubpages&logoColor=white)](https://021nirav-blip.github.io/021nirav-blip/)
 [![LinkedIn](https://img.shields.io/badge/-LinkedIn-0A66C2?logo=linkedin&logoColor=white)](https://linkedin.com/in/nirav-sharma-243258382)
 [![Email](https://img.shields.io/badge/-Email-D14836?logo=gmail&logoColor=white)](mailto:021nirav@gmail.com)
 
