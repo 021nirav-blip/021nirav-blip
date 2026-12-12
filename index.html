@@ -19,21 +19,25 @@
       --bg:#050b14; --surface:#091725; --surface-2:#0d2030; --surface-3:#10283a;
       --line:rgba(91,211,238,.22); --line-strong:rgba(91,211,238,.48);
       --cyan:#4be1f4; --cyan-soft:rgba(75,225,244,.12); --gold:#ffbd68;
-      --red:#ff6170; --text:#e7f4fa; --muted:#88a3b4; --muted-2:#587789;
+      --red:#ff6170; --text:#e7f4fa; --muted:#88a3b4; --muted-2:#7d9bb0;
       --shadow:0 24px 70px rgba(0,0,0,.5),0 0 0 1px rgba(75,225,244,.13);
       --topbar:36px; --radius:12px;
       --font-ui:'Manrope',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+      /* Environment signature: the profile sets the room's floor density, ambient
+         tempo and edge light. Consequential Rooms multiplies these at runtime. */
+      --env-grid:42px; --env-tempo:1; --env-cast:rgba(75,225,244,.10); --env-dim:.52;
     }
-    html[data-theme="stealth"] { --cyan:#83baff; --cyan-soft:rgba(131,186,255,.12); --gold:#c7a8ff; --line:rgba(131,186,255,.22); --line-strong:rgba(131,186,255,.48); }
-    html[data-theme="workshop"] { --cyan:#ffc071; --cyan-soft:rgba(255,192,113,.12); --gold:#ffe29a; --line:rgba(255,192,113,.22); --line-strong:rgba(255,192,113,.48); }
+    html[data-theme="stealth"] { --cyan:#83baff; --cyan-soft:rgba(131,186,255,.12); --gold:#c7a8ff; --line:rgba(131,186,255,.22); --line-strong:rgba(131,186,255,.48); --env-grid:36px; --env-tempo:1.45; --env-cast:rgba(131,186,255,.10); }
+    html[data-theme="workshop"] { --cyan:#ffc071; --cyan-soft:rgba(255,192,113,.12); --gold:#ffe29a; --line:rgba(255,192,113,.22); --line-strong:rgba(255,192,113,.48); --env-grid:30px; --env-tempo:.9; --env-cast:rgba(255,192,113,.16); }
 
     /* IRON MAN // armor-first visual profile: titanium, crimson enamel, gold plating and reactor light. */
     html[data-theme="ironman"] {
       --bg:#10090b; --surface:#1a0e12; --surface-2:#291319; --surface-3:#3a1a20;
       --line:rgba(238,173,76,.25); --line-strong:rgba(255,197,99,.58);
       --cyan:#f3b94f; --cyan-soft:rgba(243,185,79,.13); --gold:#73eaff;
-      --red:#ff5b50; --text:#fff0dc; --muted:#c49b88; --muted-2:#815f57;
+      --red:#ff5b50; --text:#fff0dc; --muted:#c49b88; --muted-2:#a3806f;
       --shadow:0 24px 70px rgba(0,0,0,.62),0 0 0 1px rgba(243,185,79,.14),0 0 34px rgba(179,45,39,.1);
+      --env-grid:52px; --env-tempo:.78; --env-cast:rgba(255,150,70,.18);
     }
     * { box-sizing:border-box; }
     html,body { width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-ui); }
@@ -52,10 +56,39 @@
       radial-gradient(ellipse at 72% 48%,rgba(10,115,153,.16),transparent 34%),
       radial-gradient(ellipse at 23% 80%,rgba(16,67,104,.22),transparent 36%),
       linear-gradient(135deg,#07111e 0%,#06101c 48%,#030912 100%); }
-    .desktop::before { content:"";position:absolute;inset:0;pointer-events:none;opacity:.23;background-image:linear-gradient(rgba(66,192,226,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(66,192,226,.09) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(90deg,transparent 0%,#000 35%,#000 100%); }
+    .desktop::before { content:"";position:absolute;inset:0;pointer-events:none;opacity:.23;background-image:linear-gradient(rgba(66,192,226,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(66,192,226,.09) 1px,transparent 1px);background-size:var(--env-grid) var(--env-grid);mask-image:linear-gradient(90deg,transparent 0%,#000 35%,#000 100%); }
     .desktop::after { content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:radial-gradient(circle at 50% 50%,transparent 0 42%,rgba(0,0,0,.5) 100%); }
-    html[data-wallpaper="blueprint"] .desktop { background:radial-gradient(ellipse at 72% 46%,rgba(28,111,176,.23),transparent 38%),linear-gradient(135deg,#061629,#081b31 60%,#07111e); }
-    html[data-wallpaper="hangar"] .desktop { background:radial-gradient(ellipse at 74% 44%,rgba(187,104,45,.22),transparent 38%),linear-gradient(135deg,#15121a,#101522 60%,#070b12); }
+    /* Environment scene: owns the reactor room's art. Sits under every UI layer
+       (z-index 0, first child) so profiles and centerpiece animations stay untouched;
+       gradients are ~.94 alpha so the theme's own desktop tint bleeds through. */
+    .env-scene { position:absolute;inset:0;z-index:0;pointer-events:none;box-shadow:inset 0 0 18vmin 2vmin var(--env-cast);transition:box-shadow .5s ease; }
+    html[data-wallpaper="reactor"] .env-scene::before {
+      content:"";position:absolute;left:-10vmin;bottom:-12vmin;width:64vmin;height:64vmin;
+      background:repeating-radial-gradient(circle at 50% 50%,transparent 0 7.4vmin,var(--line-strong) 7.4vmin 7.6vmin);
+      border-radius:50%;animation:env-pulse calc(7s * var(--env-tempo,1) * var(--env-rate,1)) ease-in-out infinite;
+    }
+    html[data-wallpaper="reactor"] .env-scene::after {
+      content:"";position:absolute;inset:-8% 0;
+      background:
+        radial-gradient(3px 3px at 16% 74%,var(--cyan),transparent),
+        radial-gradient(2.5px 2.5px at 33% 87%,var(--cyan),transparent),
+        radial-gradient(3px 3px at 8% 58%,var(--cyan),transparent),
+        radial-gradient(2.5px 2.5px at 26% 66%,var(--gold),transparent),
+        radial-gradient(2.5px 2.5px at 41% 79%,var(--cyan),transparent);
+      opacity:.8;animation:env-drift calc(14s * var(--env-tempo,1) * var(--env-rate,1)) ease-in-out infinite alternate;
+    }
+    @keyframes env-drift { from { transform:translateY(2%); } to { transform:translateY(-4%); } }
+    @keyframes env-pulse { 0%,100% { opacity:.5; } 50% { opacity:1; } }
+    /* Stage light: dims the wallpaper/room art behind open windows, but nothing
+       at z .reactor-wrap / .desktop-intro / HUD, so profile art and text stay lit.
+       Opacity only (compositor); reduced motion collapses the transition globally. */
+    .env-dim { position:absolute;inset:0;z-index:0;pointer-events:none;background-color:rgba(3,9,16,var(--env-dim,.52));opacity:0;transition:opacity .24s ease; }
+    .desktop.is-focus .env-dim { opacity:1; }
+    /* Consequential Rooms: more open windows = the room works harder; a visitor
+       who stops interacting lets it settle. Tempo only, so profiles stay lit. */
+    html[data-env="occupied"] { --env-rate:.82; }
+    html[data-env="busy"] { --env-rate:.6; --env-dim:.68; }
+    html[data-env="quiet"] { --env-rate:1.9; }
     html[data-theme="ironman"] .desktop {
       background:
         radial-gradient(ellipse at 70% 48%,rgba(255,191,91,.16),transparent 30%),
@@ -69,7 +102,7 @@
         linear-gradient(rgba(238,173,76,.11) 1px,transparent 1px),
         linear-gradient(90deg,rgba(238,173,76,.11) 1px,transparent 1px),
         repeating-linear-gradient(135deg,transparent 0 34px,rgba(188,49,46,.055) 35px 36px,transparent 37px 72px);
-      background-size:44px 44px,44px 44px,auto;
+      background-size:var(--env-grid) var(--env-grid),var(--env-grid) var(--env-grid),auto;
       mask-image:linear-gradient(90deg,transparent 0%,#000 20%,#000 100%);
     }
     html[data-theme="ironman"] .desktop::after { opacity:.3;background:radial-gradient(circle at 70% 48%,transparent 0 28%,rgba(0,0,0,.68) 100%); }
@@ -121,11 +154,11 @@
     html[data-theme="ironman"] .desktop-intro h1 span { color:#f06a5c;text-shadow:0 0 28px rgba(240,82,70,.24); }
     html[data-theme="ironman"] .intro-line { background:linear-gradient(90deg,#f05a4d,#efbd63,transparent); }
     html[data-theme="ironman"] .desktop-meta b { color:#f1c46f; }
-    html[data-theme="ironman"] .hud-corner { color:rgba(244,197,122,.55); }
+    html[data-theme="ironman"] .hud-corner { color:rgba(244,197,122,.85); }
     html[data-theme="ironman"] .hud-corner b { color:#f4c46d; }
 
     /* Desktop reactor (SVG): styles live in reactor.css, linked before this block so the media queries below still win. */
-    .hud-corner { position:absolute;color:rgba(93,191,220,.45);font:9px var(--font-mono);letter-spacing:.11em;line-height:1.9; }
+    .hud-corner { position:absolute;color:rgba(93,191,220,.8);font:9px var(--font-mono);letter-spacing:.11em;line-height:1.9; }
     .hud-corner.tl { top:20px;right:24px;text-align:right; }.hud-corner.br { bottom:18px;right:20px;text-align:right; }
     .hud-corner b { color:var(--gold);font-weight:500; }
 
@@ -202,7 +235,7 @@
     .terminal-shell { height:100%;min-height:250px;display:flex;flex-direction:column;background:rgba(1,8,14,.55);border:1px solid rgba(75,225,244,.12);border-radius:7px;padding:14px;font:11px/1.7 var(--font-mono); }
     .terminal-output { flex:1;min-height:0;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#b4cbd5;scrollbar-width:thin; }
     .term-line { margin:0 0 5px; }.term-command { color:#f2f8fb; }.term-muted { color:var(--muted); }.term-good { color:#83dfb0; }.term-warn { color:var(--gold); }.term-error { color:var(--red); }
-    .terminal-input-row { display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);margin-top:9px; }.terminal-input-row label { color:var(--cyan);white-space:nowrap; }.terminal-input { flex:1;min-width:0;background:transparent;border:0;outline:0!important;color:#f1fbff;font:11px var(--font-mono);user-select:text; }.terminal-input::placeholder { color:#536f80; }
+    .terminal-input-row { display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);margin-top:9px; }.terminal-input-row label { color:var(--cyan);white-space:nowrap; }.terminal-input { flex:1;min-width:0;background:transparent;border:0;outline:0!important;color:#f1fbff;font:11px var(--font-mono);user-select:text; }.terminal-input::placeholder { color:#7d97a8; }
     .resume-doc { background:#f8fafc;color:#33475e;border:1px solid var(--line-strong);border-radius:8px;padding:6px 24px 18px;font-size:12px;line-height:1.75;box-shadow:inset 0 0 0 1px #fff; }
     .resume-doc p { color:#3d4e5e; }
     .resume-doc .r-name { font-size:27px;letter-spacing:-.02em;color:#2f4bd7;margin:14px 0 2px; }
@@ -237,7 +270,7 @@
     .boot-sub { color:var(--cyan);font:10px var(--font-mono);letter-spacing:.25em;margin-top:7px; }
     .boot-progress { height:2px;background:rgba(75,225,244,.14);width:min(430px,100%);margin:18px auto 0;overflow:hidden; }
     .boot-progress span { display:block;width:0;height:100%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:width .1s linear; }
-    .boot-footer { display:flex;justify-content:space-between;align-items:center;width:min(430px,100%);margin:12px auto 0;color:#587a8b;font:9px var(--font-mono); }
+    .boot-footer { display:flex;justify-content:space-between;align-items:center;width:min(430px,100%);margin:12px auto 0;color:#7d99aa;font:9px var(--font-mono); }
     .boot-skip { border:0;background:transparent;color:#92b3c1;font:9px var(--font-mono);cursor:pointer;text-decoration:underline;text-underline-offset:3px; }
     .login-card { margin-top:18px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,visibility .45s,transform .45s; }
     .boot-screen.ready .login-card { opacity:1;visibility:visible;transform:none; }
@@ -271,7 +304,7 @@
       .desktop-area { inset:calc(var(--topbar) + 8px) 6px 72px 6px; }.desktop-icons { left:8px;top:8px;grid-template-columns:66px;gap:5px; }.desktop-icon { width:62px;min-height:63px;font-size:9px; }.desktop-icon .icon { width:23px;height:23px; }.desktop-intro { top:24vh;left:80px;right:10px;max-width:none; }.desktop-intro h1 { font-size:clamp(29px,9vw,42px); }.desktop-intro p { font-size:11px; }.desktop-meta { gap:8px;font-size:8px; }.reactor-wrap { top:39%;right:-42px;width:65vw;opacity:.23; }
       .app-window { left:7px!important;top:7px!important;width:calc(100% - 14px)!important;height:calc(100% - 14px)!important;min-width:0;min-height:0;border-radius:10px; }.app-window.maximized { left:7px!important;top:7px!important;width:calc(100% - 14px)!important;height:calc(100% - 14px)!important; }.window-titlebar { height:42px;min-height:42px; }.window-tag { display:none; }.window-content { padding:17px 15px 23px; }.project-list,.data-grid { grid-template-columns:1fr; }.info-grid { grid-template-columns:1fr 1fr; }.file-browser { grid-template-columns:104px 1fr; }.file-list { grid-template-columns:repeat(2,minmax(0,1fr)); }.resize-handle { display:none; }
       .overlay { padding:10px; }.overlay-panel { padding:15px;max-height:94%; }.launcher-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }.launcher-app { min-height:85px;font-size:10px; }.quick-panel { top:41px;right:7px; }.calendar-panel { right:7px;top:41px; }.toast-stack { right:8px;bottom:76px; }.toast { min-width:0;max-width:calc(100vw - 24px);padding:8px 10px; }.toast span { font-size:9px; }
-      html[data-theme="ironman"] .reactor-wrap,html[data-theme="workshop"] .reactor-wrap { right:-10px;width:58vw;opacity:.65; }
+      html[data-theme="ironman"] .reactor-wrap { right:-10px;width:58vw;opacity:.65; } html[data-theme="workshop"] .reactor-wrap { right:-10px;width:58vw;opacity:.25; }
     }
     /* Short viewports (landscape phones, split-screen): the 5-icon column is
        taller than the screen and the intro collides with the dock. Use a
@@ -291,8 +324,42 @@
       .desktop-intro { left:132px;top:14vh; }
       .desktop-intro h1 { font-size:clamp(24px,7vw,34px); }
     }
+    /* Polish pass: transitions/tactile states only. Layout, palette and type unchanged;
+       the reduced-motion rules below still override every transition here. */
+    .top-action,.top-chip,.desktop-icon,.window-control,.action-btn,.quick-tile,.toggle,
+    .file-nav,.file-item,.launcher-app,.skill-chip,.project-card,.info-tile,.data-card { transition:background .16s,border-color .16s,color .16s,transform .16s,box-shadow .16s; }
+    .top-action:active,.top-chip:active,.desktop-icon:active,.window-control:active,.action-btn:active,
+    .quick-tile:active,.file-item:active,.launcher-app:active,.dock-button:active { transform:translateY(1px) scale(.97); }
+    .window-control { width:31px;height:28px; }
+    .dock-button:hover::before,.dock-button:focus-visible::before { opacity:1;transform:translate(-50%,0); }
+    .desktop-intro h1,.desktop-intro p { pointer-events:auto;user-select:text; }
+    a.action-btn { display:inline-flex;align-items:center;text-decoration:none; }
+    .window-content a:not(.action-btn) { text-underline-offset:3px; }
+    .window-content a:not(.action-btn):hover { text-decoration:underline; }
+    .info-tile:hover,.data-card:hover { border-color:var(--line-strong);background:rgba(19,47,65,.5); }
+    .skill-chip:hover { border-color:var(--cyan);color:var(--text);transform:translateY(-1px); }
+    .timeline-item::before { transition:box-shadow .16s; }
+    .timeline-item:hover::before { box-shadow:0 0 18px var(--cyan); }
+    .project-card:hover { border-color:var(--line-strong);transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.35); }
+    .project-card a { display:inline-flex;align-items:center;align-self:flex-start;min-height:28px;padding:4px 2px;transition:color .16s,transform .16s; }
+    .project-card a:hover { transform:translateX(2px); }
+    .browser-link a { display:inline-flex;align-items:center;min-height:32px;padding:4px 2px; }
+    .browser-link:hover strong { color:var(--gold); }
+    .file-item:hover,.launcher-app:hover { transform:translateY(-1px); }
+    .window-content[tabindex="-1"] { outline:none; }
+    .terminal-input::placeholder { color:#7d97a8; }
+    @media (max-width:620px) {
+      .dock { height:60px; }
+      .dock-button { flex:0 1 44px;height:44px;min-width:32px; }
+      .window-control { width:34px;height:32px; }
+      .project-card a,.browser-link a { min-height:36px; }
+    }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; } }
     html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after { animation:none!important;transition:none!important; }
+    /* Kill the default view-transition crossfade; the WAAPI clip-path wipe in
+       applyPreferences() replaces it. Reduced-motion skips the wipe in JS
+       (windowMotionDisabled) before a transition ever starts. */
+    ::view-transition-old(root),::view-transition-new(root) { animation:none;mix-blend-mode:normal; }
   </style>
 </head>
 <body>
@@ -318,6 +385,8 @@
   </svg>
 
   <main class="desktop" id="desktop" aria-label="Nirav 021 interactive portfolio desktop">
+    <div class="env-scene" aria-hidden="true"></div>
+    <div class="env-dim" aria-hidden="true"></div>
     <header class="topbar">
       <div class="top-left">
         <button class="top-action" id="activitiesButton" type="button" aria-expanded="false"><svg class="icon icon-sm"><use href="#i-grid"/></svg><span>Activities</span></button>
@@ -466,7 +535,6 @@
       <h3>QUICK SETTINGS // SESSION</h3>
       <div class="quick-grid">
         <button class="quick-tile" data-quick="theme"><strong>Visual profile</strong><small id="quickThemeName">STARK HUD</small></button>
-        <button class="quick-tile" data-quick="wallpaper"><strong>Environment</strong><small id="quickWallpaperName">ARC REACTOR</small></button>
         <button class="quick-tile" data-quick="terminal"><strong>Terminal</strong><small>OPEN CONSOLE</small></button>
         <button class="quick-tile" data-quick="voice"><strong>J.A.R.V.I.S.</strong><small>VOICE BRIEFING</small></button>
       </div>
@@ -601,17 +669,14 @@
     const writeStore = (key, value) => { try { localStorage.setItem(key,JSON.stringify(value)); } catch {} };
     const parsedPrefs = readStore('nirav021-starkos', null);
     let preferences = (parsedPrefs && typeof parsedPrefs==='object' && !Array.isArray(parsedPrefs))
-      ? {theme:'stark',wallpaper:'reactor',reduceMotion:false,...parsedPrefs}
-      : {theme:'stark',wallpaper:'reactor',reduceMotion:false};
+      ? {theme:'stark',reduceMotion:false,...parsedPrefs}
+      : {theme:'stark',reduceMotion:false};
     if (!['stark','ironman','stealth','workshop'].includes(preferences.theme)) preferences.theme='stark';
     const themeLabels = {stark:'STARK HUD',ironman:'IRON MAN ARMOR',stealth:'STEALTH BLUE',workshop:'WORKSHOP AMBER'};
-    if (!['reactor','blueprint','hangar'].includes(preferences.wallpaper)) preferences.wallpaper='reactor';
-    function applyPreferences() {
+    function applyPreferencesNow() {
       document.documentElement.dataset.theme=preferences.theme;
-      document.documentElement.dataset.wallpaper=preferences.wallpaper;
       document.documentElement.classList.toggle('reduce-motion',!!preferences.reduceMotion);
       $('#quickThemeName').textContent=themeLabels[preferences.theme]||preferences.theme.toUpperCase();
-      $('#quickWallpaperName').textContent=preferences.wallpaper.toUpperCase();
       const swap={
         '.brand-mark':['STARK<span style="color:var(--gold)">/</span>OS','IRON<span style="color:var(--gold)">/</span>MAN'],
         '.desktop-intro .eyebrow':['STARK INDUSTRIES // PERSONAL R&amp;D','IRON MAN ARMOR SYSTEMS // SUIT STATUS: ACTIVE'],
@@ -622,9 +687,41 @@
       };
       const ironIndex=preferences.theme==='ironman'?1:0;
       for(const [sel,texts] of Object.entries(swap)){const node=$(sel);if(node)node.innerHTML=texts[ironIndex];}
+      // Room copy is appended to the profile copy, never replacing it, so
+      // "STARK INDUSTRIES // REACTOR CORE BAY" reads as one line.
+      const eyebrow=$('.desktop-intro .eyebrow');
+      if(eyebrow)eyebrow.textContent=eyebrow.textContent.split('//')[0].trim()+' // REACTOR CORE BAY';
+      $('.hud-corner.br')?.insertAdjacentHTML('beforeend','<br/>ROOM <b>CORE BAY 01</b>');
       // Workshop art is 2.2MB and only visible in that theme: fetch it on demand, not upfront.
       if(preferences.theme==='workshop'){const w=$('.workshop-assemble');if(w&&!w.getAttribute('src'))w.src='ironAssemble.svg';}
       writeStore('nirav021-starkos',preferences);
+    }
+    /* Omarchy-style theme transition (research/omarchy-theme-transition.md):
+       the installed Omarchy shell reveals the new wallpaper through an
+       expanding slanted-parallelogram mask, 840ms OutCubic. The View
+       Transitions API is the browser equivalent: the UA snapshots old/new
+       around the dataset swap, and we clip-path the new snapshot open. */
+    let prefsAppliedOnce=false,themeGen=0,activeThemeTransition=null;
+    function applyPreferences() {
+      const root=document.documentElement;
+      const changed=root.dataset.theme!==preferences.theme;
+      // Instant swap: first paint, nothing changed (e.g. motion toggle),
+      // reduced motion, or no View Transitions support.
+      if(!prefsAppliedOnce||!changed||windowMotionDisabled()||!document.startViewTransition){
+        prefsAppliedOnce=true;applyPreferencesNow();return;
+      }
+      const gen=++themeGen;
+      try{activeThemeTransition?.skipTransition?.();}catch{} // rapid re-switch: latest wins
+      const t=document.startViewTransition(applyPreferencesNow);
+      activeThemeTransition=t;
+      t.ready.then(()=>{
+        if(gen!==themeGen)return; // superseded while setting up
+        const w=innerWidth,h=innerHeight,slant=-0.18; // Omarchy mask params
+        const cT=w/2-slant*h/2,cB=w/2+slant*h/2;
+        const reach=w/2+Math.abs(slant)*h/2+4;
+        const poly=s=>`polygon(${cT-reach*s}px 0,${cT+reach*s}px 0,${cB+reach*s}px ${h}px,${cB-reach*s}px ${h}px)`;
+        root.animate({clipPath:[poly(0),poly(1)]},{duration:840,easing:'cubic-bezier(0.215,0.610,0.355,1)',pseudoElement:'::view-transition-new(root)'});
+      }).catch(()=>{}); // interrupted: DOM already swapped, nothing to undo
     }
     applyPreferences();
 
@@ -678,16 +775,38 @@
         const item=appWindows.get(b.dataset.app);b.classList.toggle('running',!!item);
         b.classList.toggle('active',!!item&&focusedApp===b.dataset.app&&!item.minimized);
       });
+      // Stage light: room dims while any window is actually on screen.
+      $('#desktop').classList.toggle('is-focus',[...appWindows.values()].some(w=>!w.minimized&&!w.closing&&!w.minimizing));
+      updateEnvState();
     }
+    // Environment state mirrors occupancy, so the room's own motion tells the
+    // visitor how busy the desktop is. Quiet = windows open but nobody acting.
+    let envIdle=false,envIdleTimer=0,envLastInput=0;
+    function updateEnvState() {
+      const visible=[...appWindows.values()].filter(w=>!w.minimized&&!w.closing&&!w.minimizing).length;
+      const state=!visible?'rest':envIdle?'quiet':visible>2?'busy':'occupied';
+      const root=document.documentElement;
+      if(root.dataset.env!==state)root.dataset.env=state;
+    }
+    function noteEnvActivity() {
+      const now=Date.now();
+      if(now-envLastInput<800)return; // throttle: pointermove fires continuously
+      envLastInput=now;
+      if(envIdle){envIdle=false;updateEnvState();}
+      clearTimeout(envIdleTimer);
+      envIdleTimer=setTimeout(()=>{envIdle=true;updateEnvState();},30000);
+    }
+    ['pointerdown','pointermove','keydown','wheel'].forEach(type=>addEventListener(type,noteEnvActivity,{passive:true,capture:true}));
+    updateEnvState();
     function titlebar(id,title,icon) {
-      return `<div class="window-titlebar" data-drag-handle><span class="window-appicon">${svg(icon)}</span><span class="window-title">${title}</span><span class="window-tag">STARK OS / APP</span><div class="window-controls"><button class="window-control" data-window-action="minimize" aria-label="Minimize">${svg('minus')}</button><button class="window-control" data-window-action="maximize" aria-label="Maximize">${svg('maximize')}</button><button class="window-control close" data-window-action="close" aria-label="Close">${svg('close')}</button></div></div>`;
+      return `<div class="window-titlebar" data-drag-handle><span class="window-appicon">${svg(icon)}</span><span class="window-title">${title}</span><span class="window-tag">STARK OS / APP</span><div class="window-controls"><button class="window-control" data-window-action="minimize" aria-label="Minimize ${title}">${svg('minus')}</button><button class="window-control" data-window-action="maximize" aria-label="Maximize ${title}" aria-pressed="false">${svg('maximize')}</button><button class="window-control close" data-window-action="close" aria-label="Close ${title}">${svg('close')}</button></div></div>`;
     }
 
     function appContent(id) {
       switch(id) {
         case 'about': return `<div class="window-kicker">IDENTITY FILE // 021</div><h2>Nirav Sharma</h2><p>Student developer exploring AI-powered products, full-stack engineering and open-source software. Currently pursuing a B.Tech in Computer Science and Engineering at JECRC University, Jaipur.</p><div class="info-grid"><div class="info-tile"><small>Academic status</small><strong>${profile.degree} · ${profile.years}</strong></div><div class="info-tile"><small>Institution</small><strong>${profile.university}</strong></div><div class="info-tile"><small>Primary focus</small><strong>AI + Full Stack</strong></div><div class="info-tile"><small>Open source</small><strong>Contributor &amp; Reviewer</strong></div></div><div class="section-rule"></div><div class="window-kicker">CURRENT DIRECTIVE</div><p>${profile.focus}. Interested in collaborating on open-source projects and building practical developer tools.</p><div class="action-row"><button class="action-btn" data-open-app="projects">VIEW PROJECTS ↗</button><button class="action-btn secondary" data-open-app="resume">VIEW RESUME</button><button class="action-btn secondary" data-open-app="contact">CONTACT</button></div>`;
-        case 'projects': return `<div class="window-kicker">R&amp;D ARCHIVE // SELECTED BUILDS</div><h2>Projects</h2><p>Selected work from the public project record. Open the repository for source code and implementation details.</p><div class="project-list"><article class="project-card"><span class="project-code">PROJECT 001 / AI PRODUCTIVITY</span><h3>Lazy Notes</h3><p>AI-powered note-taking app designed to summarize, rewrite and organize notes.</p><div class="tag-row"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Gemini API</span></div><a href="https://github.com/021nirav-blip/lazy-notes" target="_blank" rel="noopener noreferrer">OPEN REPOSITORY ↗</a></article><article class="project-card"><span class="project-code">PROJECT 002 / MOBILE + WEB</span><h3>FoodPolicer</h3><p>Meal-scanning product that surfaces nutrition and ingredient information with an AI-powered verdict.</p><div class="tag-row"><span class="tag">React Native</span><span class="tag">Next.js</span><span class="tag">Gemini API</span><span class="tag">PostgreSQL</span></div><a href="https://github.com/021nirav-blip/foodpolicer" target="_blank" rel="noopener noreferrer">OPEN REPOSITORY ↗</a></article></div><div class="section-rule"></div><p class="muted mono">More builds will appear here when their repositories are ready to share.</p>`;
-        case 'skills': return `<div class="window-kicker">TECHNICAL INVENTORY // TOOLKIT</div><h2>Skills &amp; technologies</h2><p>Technologies listed in the portfolio source profile.</p><div class="skill-group"><h3>Frontend &amp; web</h3><div class="skill-list">${['JavaScript','TypeScript','React','React Native','Next.js','HTML5','CSS3'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>Development &amp; testing</h3><div class="skill-list">${['Git','Jest','Python'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>AI &amp; creative coding</h3><div class="skill-list">${['Gemini API','Tone.js','PostgreSQL'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><p class="muted mono">This is a technology inventory, not a proficiency ranking.</p>`;
+        case 'projects': return `<div class="window-kicker">R&amp;D ARCHIVE // SELECTED BUILDS</div><h2>Projects</h2><p>Selected work from the public project record. Repositories are private for now — reach out via Contact for details.</p><div class="project-list"><article class="project-card"><span class="project-code">PROJECT 001 / AI PRODUCTIVITY</span><h3>Lazy Notes</h3><p>AI-powered note-taking app designed to summarize, rewrite and organize notes.</p><div class="tag-row"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Gemini API</span></div><span class="muted mono">REPOSITORY PRIVATE — AVAILABLE ON REQUEST</span></article><article class="project-card"><span class="project-code">PROJECT 002 / MOBILE + WEB</span><h3>FoodPolicer</h3><p>Meal-scanning product that surfaces nutrition and ingredient information with an AI-powered verdict.</p><div class="tag-row"><span class="tag">React Native</span><span class="tag">Next.js</span><span class="tag">Gemini API</span><span class="tag">PostgreSQL</span></div><span class="muted mono">REPOSITORY PRIVATE — AVAILABLE ON REQUEST</span></article></div><div class="section-rule"></div><p class="muted mono">More builds will appear here when their repositories are ready to share.</p>`;
+        case 'skills': return `<div class="window-kicker">TECHNICAL INVENTORY // TOOLKIT</div><h2>Skills &amp; technologies</h2><p>Technologies listed in the portfolio source profile.</p><div class="skill-group"><h3>Languages</h3><div class="skill-list">${['JavaScript','TypeScript'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>Frontend</h3><div class="skill-list">${['React.js','Next.js','React Native','HTML','CSS'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>AI Systems &amp; Tools</h3><div class="skill-list">${['Gemini API','LLM Integration','RAG Systems','Cursor','OpenCode','Claude Code','Antigravity'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>Testing &amp; Version Control</h3><div class="skill-list">${['Git','Jest','React Testing Library'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><p class="muted mono">This is a technology inventory, not a proficiency ranking.</p>`;
         case 'experience': return `<div class="window-kicker">CONTRIBUTION LOG // OPEN SOURCE</div><h2>Experience &amp; contributions</h2><div class="timeline"><div class="timeline-item"><span class="date">C4GT DMP 2026 · COMPLETED</span><h3>DMP Intern · Contributor</h3><p>Refactor Temperament for Sugar Labs Music Blocks. Work covered any-EDO and non-EDO tuning, a custom pitch block, scale and mode builder, temperament visualizer, and import/export.</p><p class="mono"><a href="${profile.temperament}" target="_blank" rel="noopener noreferrer">VIEW ISSUE #7171 ↗</a></p></div><div class="timeline-item"><span class="date">JAN 2026 – PRESENT · OPEN SOURCE</span><h3>Sugar Labs · Music Blocks</h3><p>Contributor and reviewer on an open-source visual programming environment for music and mathematics. Tech listed: JavaScript, Tone.js and Jest.</p><p class="mono"><a href="${profile.musicBlocks}" target="_blank" rel="noopener noreferrer">OPEN MUSIC BLOCKS ↗</a></p></div></div>`;
         case 'files': return `<div class="window-kicker">HOME // NIRAV</div><h2>File Manager</h2><p class="mono muted">/home/nirav/portfolio</p><div class="file-browser"><aside class="file-sidebar"><button class="file-nav active" data-file-folder="home">⌂ &nbsp; Home</button><button class="file-nav" data-file-folder="projects">▧ &nbsp; Projects</button><button class="file-nav" data-file-folder="profile">▤ &nbsp; Profile</button></aside><div class="file-list" id="fileList"><button class="file-item" data-file-open="about">${svg('file')}<span>about.txt</span></button><button class="file-item" data-file-open="projects">${svg('file')}<span>projects/</span></button><button class="file-item" data-file-open="skills">${svg('file')}<span>skills.json</span></button><button class="file-item" data-file-open="experience">${svg('file')}<span>experience.md</span></button><button class="file-item" data-file-open="contact">${svg('file')}<span>contact.vcf</span></button><button class="file-item" data-file-open="resume">${svg('file')}<span>NiravSharmaResume.pdf</span></button><button class="file-item" data-file-open="terminal">${svg('terminal')}<span>terminal</span></button></div></div>`;
         case 'browser': return `<div class="window-kicker">WEB // TRUSTED DESTINATIONS</div><h2>Browser</h2><div class="browser-bar">${svg('shield')}<span class="url">stark://bookmarks — external links open in a new tab</span></div><div style="margin-top:16px"><div class="browser-link"><div><strong>GitHub · 021nirav-blip</strong><small>github.com/021nirav-blip</small></div><a href="${profile.github}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="browser-link"><div><strong>LinkedIn · Nirav Sharma</strong><small>linkedin.com/in/nirav-sharma-243258382</small></div><a href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="browser-link"><div><strong>Sugar Labs · Music Blocks</strong><small>github.com/sugarlabs/musicblocks</small></div><a href="${profile.musicBlocks}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="browser-link"><div><strong>Portfolio · GitHub Pages</strong><small>021nirav-blip.github.io/021nirav-blip</small></div><a href="${profile.portfolio}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div></div><p class="muted">This is a bookmark launcher, not an embedded general-purpose web browser.</p>`;
@@ -718,7 +837,7 @@
             <ul><li>Won a Gold Medal in the SOF Math Olympiad</li><li>Represented at the district level in cricket</li><li>Represented at the district level in kabaddi</li></ul>
           </article>
           <p class="muted mono" style="margin-top:12px">Rendered in-browser from ${profile.resume} — use DOWNLOAD PDF for the original file.</p>`;
-        case 'settings': return `<div class="window-kicker">CONTROL CENTER // PERSONALIZATION</div><h2>System settings</h2><p>Customize the browser-based Stark desktop. Preferences are stored on this device.</p><div class="setting-row"><div><strong>Visual profile</strong><small>Color and interface treatment</small></div><select id="themeSelect"><option value="stark">Stark HUD / J.A.R.V.I.S.</option><option value="ironman">Iron Man / Armor</option><option value="stealth">Stealth Blue</option><option value="workshop">Workshop Amber</option></select></div><div class="setting-row"><div><strong>Desktop environment</strong><small>Background atmosphere</small></div><select id="wallpaperSelect"><option value="reactor">Arc Reactor</option><option value="blueprint">Blueprint</option><option value="hangar">Workshop Hangar</option></select></div><div class="setting-row"><div><strong>Reduce animation</strong><small>Turn off non-essential motion</small></div><button class="toggle" id="motionToggle" type="button" aria-label="Toggle reduced motion" aria-pressed="${!!preferences.reduceMotion}"></button></div><div class="section-rule"></div><div class="window-kicker">SESSION INFORMATION</div><div class="info-grid"><div class="info-tile"><small>Environment</small><strong>Browser-based Linux UI simulation</strong></div><div class="info-tile"><small>Persistence</small><strong>Local browser storage</strong></div><div class="info-tile"><small>Network</small><strong id="settingsNetwork">${navigator.onLine?'Online':'Offline'}</strong></div><div class="info-tile"><small>Execution</small><strong>Portfolio command sandbox</strong></div></div>`;
+        case 'settings': return `<div class="window-kicker">CONTROL CENTER // PERSONALIZATION</div><h2>System settings</h2><p>Customize the browser-based Stark desktop. Preferences are stored on this device.</p><div class="setting-row"><div><strong>Visual profile</strong><small>Color and interface treatment</small></div><select id="themeSelect" aria-label="Visual profile"><option value="stark">Stark HUD / J.A.R.V.I.S.</option><option value="ironman">Iron Man / Armor</option><option value="stealth">Stealth Blue</option><option value="workshop">Workshop Amber</option></select></div><div class="setting-row"><div><strong>Reduce animation</strong><small>Turn off non-essential motion</small></div><button class="toggle" id="motionToggle" type="button" aria-label="Toggle reduced motion" aria-pressed="${!!preferences.reduceMotion}"></button></div><div class="section-rule"></div><div class="window-kicker">SESSION INFORMATION</div><div class="info-grid"><div class="info-tile"><small>Environment</small><strong>Browser-based Linux UI simulation</strong></div><div class="info-tile"><small>Persistence</small><strong>Local browser storage</strong></div><div class="info-tile"><small>Network</small><strong id="settingsNetwork">${navigator.onLine?'Online':'Offline'}</strong></div><div class="info-tile"><small>Execution</small><strong>Portfolio command sandbox</strong></div></div>`;
         case 'readme': return `<div class="window-kicker">WELCOME // OPERATOR GUIDE</div><h2>Welcome to Stark OS</h2><p>This is Nirav Sharma's portfolio presented as a Linux desktop environment. Use the dock, desktop shortcuts or Activities to open applications.</p><div class="info-grid"><div class="info-tile"><small>Launch apps</small><strong>Activities or dock icons</strong></div><div class="info-tile"><small>Open terminal</small><strong>Ctrl + Alt + T</strong></div><div class="info-tile"><small>Search apps</small><strong>Ctrl + K</strong></div></div><div class="action-row"><button class="action-btn" data-open-app="terminal">OPEN TERMINAL</button><button class="action-btn secondary" data-open-app="about">ABOUT NIRAV</button></div>`;
         default: return `<h2>Application unavailable</h2><p>This app is not part of the portfolio environment.</p>`;
       }
@@ -727,7 +846,7 @@
     function createWindow(id) {
       const app=apps.find(a=>a.id===id);if(!app)return null;
       const el=document.createElement('section');el.className='app-window';el.dataset.app=id;el.setAttribute('role','dialog');el.setAttribute('aria-label',app.name);el.style.zIndex=String(++zIndex);
-      el.innerHTML=titlebar(id,app.name,app.icon)+`<div class="window-content" data-window-content>${appContent(id)}</div><div class="resize-handle" aria-hidden="true"></div>`;
+      el.innerHTML=titlebar(id,app.name,app.icon)+`<div class="window-content" data-window-content tabindex="-1">${appContent(id)}</div><div class="resize-handle" aria-hidden="true"></div>`;
       windowsLayer.append(el);
       if(!isSmall()){
         const area=windowsLayer.getBoundingClientRect(),cascade=appWindows.size;
@@ -741,10 +860,12 @@
       if(id==='settings') bindSettings(el);
       return item;
     }
+    function focusWindowContent(id) { const item=appWindows.get(id);item?.el.querySelector('[data-window-content]')?.focus({preventScroll:true}); }
     function openApp(id) {
       if(id==='activities'){toggleActivities();return;}
       closeFloatingPanels();
       if(appWindows.has(id))focusWindow(id);else createWindow(id);
+      focusWindowContent(id);
     }
     function toggleApp(id) {
       const existing=appWindows.get(id);
@@ -754,7 +875,7 @@
     function finishClosingWindow(id,item) {
       if(appWindows.get(id)!==item)return;
       item.closing=false;clearWindowMotion(item);item.el.remove();appWindows.delete(id);
-      if(focusedApp===id){focusedApp=null;const remaining=[...appWindows.values()].filter(x=>!x.minimized&&!x.minimizing&&!x.closing);if(remaining.length)focusWindow(remaining[remaining.length-1].id);else setTopApp(null);}
+      if(focusedApp===id){focusedApp=null;const remaining=[...appWindows.values()].filter(x=>!x.minimized&&!x.minimizing&&!x.closing);if(remaining.length){const next=remaining[remaining.length-1].id;focusWindow(next);focusWindowContent(next);}else{setTopApp(null);document.querySelector(`.dock-button[data-app="${id}"]`)?.focus({preventScroll:true});}}
       updateDockRunning();
     }
     function closeWindow(id) {
@@ -771,12 +892,13 @@
       item.minimizing=true;
       if(focusedApp===id){focusedApp=null;setTopApp(null);}
       updateDockRunning();
+      if(document.activeElement?.closest?.('.app-window')===item.el)document.querySelector(`.dock-button[data-app="${id}"]`)?.focus({preventScroll:true});
       playWindowMotion(item,'minimizing',()=>{
         if(!item.minimizing||appWindows.get(id)!==item)return;
         item.minimizing=false;item.minimized=true;item.el.classList.add('hidden');updateDockRunning();
       });
     }
-    function toggleMaximize(id) { const item=appWindows.get(id);if(!item)return;item.el.classList.toggle('maximized');focusWindow(id); }
+    function toggleMaximize(id) { const item=appWindows.get(id);if(!item)return;const max=item.el.classList.toggle('maximized');const btn=item.el.querySelector('[data-window-action="maximize"]');if(btn){btn.setAttribute('aria-pressed',String(max));btn.setAttribute('aria-label',(max?'Restore ':'Maximize ')+btn.getAttribute('aria-label').replace(/^(Restore|Maximize) /,'').replace(/^Restore /,''));}focusWindow(id); }
     // Windows keep creation-time inline left/top; re-clamp on resize so a
     // shrink/rotation can't strand the titlebar controls off-screen.
     let resizeRaf=null;
@@ -833,10 +955,9 @@
       $('#fileList',el).innerHTML=(files[folder]||files.home).map(([app,name,ico])=>`<button class="file-item" data-file-open="${app}">${svg(ico)}<span>${name}</span></button>`).join('');
     }
     function bindSettings(el) {
-      const theme=$('#themeSelect',el),wall=$('#wallpaperSelect',el),motion=$('#motionToggle',el);
-      theme.value=preferences.theme;wall.value=preferences.wallpaper;
+      const theme=$('#themeSelect',el),motion=$('#motionToggle',el);
+      theme.value=preferences.theme;
       theme.addEventListener('change',()=>{preferences.theme=theme.value;applyPreferences();notify('Visual profile updated',theme.options[theme.selectedIndex].text+' activated.');});
-      wall.addEventListener('change',()=>{preferences.wallpaper=wall.value;applyPreferences();notify('Environment updated',wall.options[wall.selectedIndex].text+' loaded.');});
       motion.addEventListener('click',()=>{preferences.reduceMotion=!preferences.reduceMotion;motion.setAttribute('aria-pressed',String(preferences.reduceMotion));applyPreferences();notify('Motion preference updated',preferences.reduceMotion?'Non-essential animation disabled.':'Interface animation enabled.');});
     }
     async function copyText(value) { try { await navigator.clipboard.writeText(value);notify('Copied to clipboard',value); } catch { notify('Clipboard unavailable','Copy this value manually: '+value); } }
@@ -870,14 +991,14 @@
       const files={
         'about.txt':['Nirav Sharma','B.Tech CSE student at JECRC University, Jaipur (2025–2029).','Focus: AI-powered tools, full-stack development and open source.'],
         'projects.txt':['Lazy Notes — React, TypeScript, Gemini API','FoodPolicer — React Native, Next.js, Gemini API, PostgreSQL'],
-        'skills.txt':['JavaScript, TypeScript, React, React Native, Next.js','HTML5, CSS3, Git, Jest, Gemini API, Tone.js, PostgreSQL, Python'],
+        'skills.txt':['Languages: JavaScript, TypeScript','Frontend: React.js, Next.js, React Native, HTML, CSS','AI Systems & Tools: Gemini API, LLM Integration, RAG Systems, Cursor, OpenCode, Claude Code, Antigravity','Testing & Version Control: Git, Jest, React Testing Library'],
         'experience.txt':['C4GT DMP 2026 — DMP Intern / Contributor — Refactor Temperament.','Sugar Labs Music Blocks — Contributor & Reviewer (Jan 2026 – Present).'],
         'contact.txt':['Email: '+profile.email,'GitHub: '+profile.github,'LinkedIn: '+profile.linkedin]
       };
       const printFile=name=>{const c=files[name];if(c)c.forEach(t=>line(t,'term-good'));else line('File not found in virtual portfolio filesystem. Try: cat about.txt','term-error');};
       const projectInfo={
-        'lazy-notes':['Lazy Notes — AI-powered note-taking app to summarize, rewrite and organize notes.','Stack: React, TypeScript, Gemini API','Repo: https://github.com/021nirav-blip/lazy-notes'],
-        'foodpolicer':['FoodPolicer — meal-scanning product surfacing nutrition & ingredient info with an AI-powered verdict.','Stack: React Native, Next.js, Gemini API, PostgreSQL','Repo: https://github.com/021nirav-blip/foodpolicer']
+        'lazy-notes':['Lazy Notes — AI-powered note-taking app to summarize, rewrite and organize notes.','Stack: React, TypeScript, Gemini API','Repo: private — ask via: socials'],
+        'foodpolicer':['FoodPolicer — meal-scanning product surfacing nutrition & ingredient info with an AI-powered verdict.','Stack: React Native, Next.js, Gemini API, PostgreSQL','Repo: private — ask via: socials']
       };
       const printPs=()=>{line('  PID  APP        STATUS','term-muted');[...appWindows.values()].forEach((w,i)=>line(`${String(i+1).padStart(4)}  ${w.id.padEnd(11)}${w.minimized?'minimized':'open'}`));};
       const cmdHelp={
@@ -899,7 +1020,6 @@
         email:'email — start an email to Nirav',
         portfolio:'portfolio — open this portfolio on GitHub Pages',
         theme:'theme <stark|ironman|stealth|workshop> — switch visual profile; no argument shows the current one',
-        wallpaper:'wallpaper <reactor|blueprint|hangar> — switch desktop background; no argument shows the current one',
         voice:'voice [on|off] — toggle the JARVIS voice briefing; no argument shows its status',
         motion:'motion [on|off] — on = animations on, off = reduced motion; no argument shows the current setting',
         jarvis:'jarvis — open JARVIS and play the spoken portfolio briefing',
@@ -940,7 +1060,6 @@
         '  open APP    open an app window',
         'DESKTOP',
         '  theme X     stark|ironman|stealth|workshop',
-        '  wallpaper X reactor|blueprint|hangar',
         '  voice on|off   JARVIS voice          motion on|off  animations',
         '  jarvis      spoken briefing          ps/kill APP  open windows',
         'SYSTEM',
@@ -1044,7 +1163,7 @@
           case 'history': history.forEach((h,i)=>line(`${String(i+1).padStart(2,'0')}  ${h}`));break;
           case 'echo': line(args.join(' '));break;
           case 'education': line(profile.degree+' · '+profile.years,'term-good');line(profile.university,'term-good');line('Focus: '+profile.focus);break;
-          case 'resume': case 'cv': line('NIRAV SHARMA — '+profile.email+' | github.com/021nirav-blip | linkedin.com/in/nirav-sharma-243258382','term-good');line('Skills: JavaScript, TypeScript · React, Next.js, React Native, HTML, CSS · Gemini API, LLM Integration, RAG · Git, Jest, React Testing Library');line('Projects: Lazy Notes — AI handwriting-to-text (React/TypeScript/Gemma); FoodPolicer — AI food intelligence, Junk Budget tracker (React Native, Expo, Next.js, Postgres, Gemini API)');line('Open source: Sugar Labs Music Blocks (Jan 2026–Present) — audio/UI fixes, search optimization, memory-leak fixes, tests');line(profile.degree+' ('+profile.years+'), '+profile.university);window.open(profile.resume,'_blank','noopener,noreferrer');line('Opening NiravSharmaResume.pdf in a new tab. Full PDF: open resume (rendered viewer) or download','term-good');break;
+          case 'resume': case 'cv': line('NIRAV SHARMA — '+profile.email+' | github.com/021nirav-blip | linkedin.com/in/nirav-sharma-243258382','term-good');line('Skills: JavaScript, TypeScript · React.js, Next.js, React Native, HTML, CSS · Gemini API, LLM Integration, RAG Systems, Cursor, OpenCode, Claude Code, Antigravity · Git, Jest, React Testing Library');line('Projects: Lazy Notes — AI handwriting-to-text (React/TypeScript/Gemma); FoodPolicer — AI food intelligence, Junk Budget tracker (React Native, Expo, Next.js, Postgres, Gemini API)');line('Open source: Sugar Labs Music Blocks (Jan 2026–Present) — audio/UI fixes, search optimization, memory-leak fixes, tests');line(profile.degree+' ('+profile.years+'), '+profile.university);window.open(profile.resume,'_blank','noopener,noreferrer');line('Opening NiravSharmaResume.pdf in a new tab. Full PDF: open resume (rendered viewer) or download','term-good');break;
           case 'download': {const a=document.createElement('a');a.href=profile.resume;a.download='NiravSharmaResume.pdf';document.body.append(a);a.click();a.remove();line('Downloading NiravSharmaResume.pdf','term-good');break;}
           case 'socials': case 'links': line('Email:    '+profile.email,'term-good');line('GitHub:   '+profile.github,'term-good');line('LinkedIn: '+profile.linkedin,'term-good');line('Portfolio:'+profile.portfolio,'term-good');break;
           case 'portfolio': window.open(profile.portfolio,'_blank','noopener,noreferrer');line('Opening portfolio on GitHub Pages in a new tab.','term-good');break;
@@ -1052,7 +1171,6 @@
           case 'pwd': line(cwd==='~'?'/home/nirav/portfolio':'/home/nirav/portfolio/'+cwd.replace('~/',''),'term-good');break;
           case 'cd': {let dest=(args[0]||'~').toLowerCase().replace(/\/$/,'');if(dest.startsWith('~/'))dest=dest.slice(2);if(dest==='~'||dest==='home'||dest===''||dest==='..')cwd='~';else if(dest==='.'||dest==='portfolio'){}else if(dest==='projects'||dest==='profile')cwd='~/'+dest;else{line(`cd: no such directory in the virtual filesystem: ${args[0]}. Try: cd projects, cd profile, cd ~`,'term-error');break;}updatePrompt();line('Now in '+(cwd==='~'?'/home/nirav/portfolio':'/home/nirav/portfolio/'+cwd.replace('~/','')),'term-good');break;}
           case 'theme': {const t=args[0]?.toLowerCase();if(!t)line('Current theme: '+preferences.theme+'. Usage: theme <stark|ironman|stealth|workshop>');else if(['stark','ironman','stealth','workshop'].includes(t)){preferences.theme=t;applyPreferences();updatePrompt();line('Visual profile switched to '+(themeLabels[t]||t)+'.','term-good');}else line('Unknown theme: '+t+'. Try: stark, ironman, stealth, workshop','term-warn');break;}
-          case 'wallpaper': {const w=args[0]?.toLowerCase();if(!w)line('Current wallpaper: '+preferences.wallpaper+'. Usage: wallpaper <reactor|blueprint|hangar>');else if(['reactor','blueprint','hangar'].includes(w)){preferences.wallpaper=w;applyPreferences();line('Desktop background switched to '+w+'.','term-good');}else line('Unknown wallpaper: '+w+'. Try: reactor, blueprint, hangar','term-warn');break;}
           case 'voice': {const v=(args[0]||'').toLowerCase();if(v==='on'||v==='off'||v==='toggle'){voiceEnabled=v==='toggle'?!voiceEnabled:v==='on';const ab=$('#audioButton');if(ab)ab.style.color=voiceEnabled?'var(--cyan)':'var(--red)';if(!voiceEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();line('Voice output '+(voiceEnabled?'enabled.':'muted.'),'term-good');}else line('Voice output is currently '+(voiceEnabled?'enabled':'muted')+'. Usage: voice on|off');break;}
           case 'motion': {const v=(args[0]||'').toLowerCase();if(v==='on'||v==='off'||v==='toggle'){preferences.reduceMotion=v==='toggle'?!preferences.reduceMotion:v==='off';applyPreferences();line('Animations '+(preferences.reduceMotion?'reduced (motion off).':'on.'),'term-good');}else line('Animations are currently '+(preferences.reduceMotion?'reduced':'full')+'. Usage: motion on|off');break;}
           case 'jarvis': openApp('jarvis');line('Launching J.A.R.V.I.S. briefing…','term-good');setTimeout(()=>{const j=appWindows.get('jarvis');if(j)playBriefing(j.el);},120);break;
@@ -1100,16 +1218,16 @@
     desktopArea.addEventListener('click',e=>{const id=e.target.closest('[data-open]')?.dataset.open;if(id)openApp(id);});
     $('#quickButton').addEventListener('click',()=>{const p=$('#quickPanel');const open=!p.classList.contains('open');closeFloatingPanels();p.classList.toggle('open',open);$('#quickButton').setAttribute('aria-expanded',String(open));});
     $('#clockButton').addEventListener('click',()=>{const p=$('#calendarPanel');const open=!p.classList.contains('open');closeFloatingPanels();p.classList.toggle('open',open);$('#clockButton').setAttribute('aria-expanded',String(open));});
-    $('#quickPanel').addEventListener('click',e=>{const action=e.target.closest('[data-quick]')?.dataset.quick;if(!action)return;if(action==='theme'){const list=['stark','ironman','stealth','workshop'];preferences.theme=list[(list.indexOf(preferences.theme)+1)%list.length];applyPreferences();notify('Visual profile',themeLabels[preferences.theme]+' activated.');}if(action==='wallpaper'){const list=['reactor','blueprint','hangar'];preferences.wallpaper=list[(list.indexOf(preferences.wallpaper)+1)%list.length];applyPreferences();notify('Desktop environment',preferences.wallpaper+' background loaded.');}if(action==='terminal')openApp('terminal');if(action==='voice'){openApp('jarvis');setTimeout(()=>{const j=appWindows.get('jarvis');if(j)playBriefing(j.el);},100);}});
+    $('#quickPanel').addEventListener('click',e=>{const action=e.target.closest('[data-quick]')?.dataset.quick;if(!action)return;if(action==='theme'){const list=['stark','ironman','stealth','workshop'];preferences.theme=list[(list.indexOf(preferences.theme)+1)%list.length];applyPreferences();notify('Visual profile',themeLabels[preferences.theme]+' activated.');}if(action==='terminal')openApp('terminal');if(action==='voice'){openApp('jarvis');setTimeout(()=>{const j=appWindows.get('jarvis');if(j)playBriefing(j.el);},100);}});
     $('#audioButton').addEventListener('click',()=>{voiceEnabled=!voiceEnabled;$('#audioButton').style.color=voiceEnabled?'var(--cyan)':'var(--red)';if(!voiceEnabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();notify('Voice output',voiceEnabled?'Enabled':'Muted');});
     
-    $$('[data-close-overlay]').forEach(b=>b.addEventListener('click',()=>toggleActivities(false)));
+    $$('[data-close-overlay]').forEach(b=>b.addEventListener('click',()=>{toggleActivities(false);$('#activitiesButton').focus({preventScroll:true});}));
     $('#skipBoot').addEventListener('click',()=>showLogin(true));
     $('#enterDesktop').addEventListener('click',finishBoot);
-    document.addEventListener('pointerdown',e=>{if(!e.target.closest('#quickPanel,#quickButton'))$('#quickPanel').classList.remove('open');if(!e.target.closest('#calendarPanel,#clockButton'))$('#calendarPanel').classList.remove('open');});
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('#quickPanel,#quickButton,#calendarPanel,#clockButton'))closeFloatingPanels();});
     document.addEventListener('keydown',e=>{
       const typing=e.target instanceof HTMLElement&&(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable);
-      if(e.key==='Escape'){toggleActivities(false);closeFloatingPanels();return;}
+      if(e.key==='Escape'){const wasOpen=$('#activitiesOverlay').classList.contains('open');toggleActivities(false);closeFloatingPanels();if(wasOpen)$('#activitiesButton').focus({preventScroll:true});return;}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();toggleActivities();return;}
       if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==='t'){e.preventDefault();openApp('terminal');return;}
       if(e.key==='F1'&&!typing){e.preventDefault();openApp('readme');return;}
@@ -1150,7 +1268,7 @@
       $('#bootStatus').textContent='CORE ONLINE — WELCOME, NIRAV';
       const btn=$('#enterDesktop');btn.disabled=false;btn.focus({preventScroll:true});
     }
-    document.addEventListener('keydown',e=>{if(e.key==='Enter'&&loginReady)finishBoot();});
+    document.addEventListener('keydown',e=>{if(e.key==='Enter'&&loginReady&&e.target.id==='enterDesktop')finishBoot();});
     if(windowMotionDisabled()||new URLSearchParams(location.search).has('skipBoot')) {
       showLogin(true);
     } else {
