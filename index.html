@@ -823,7 +823,7 @@
     ['pointerdown','pointermove','keydown','wheel'].forEach(type=>addEventListener(type,noteEnvActivity,{passive:true,capture:true}));
     updateEnvState();
     function titlebar(id,title,icon) {
-      return `<div class="window-titlebar" data-drag-handle><span class="window-appicon">${svg(icon)}</span><span class="window-title">${title}</span><span class="window-tag">STARK OS / APP</span><div class="window-controls"><button class="window-control" data-window-action="minimize" aria-label="Minimize ${title}">${svg('minus')}</button><button class="window-control" data-window-action="maximize" aria-label="Maximize ${title}" aria-pressed="false">${svg('maximize')}</button><button class="window-control close" data-window-action="close" aria-label="Close ${title}">${svg('close')}</button></div></div>`;
+      return `<div class="window-titlebar" data-drag-handle><span class="window-appicon">${svg(icon)}</span><span class="window-title" id="win-${id}-title">${title}</span><span class="window-tag">STARK OS / APP</span><div class="window-controls"><button class="window-control" data-window-action="minimize" aria-label="Minimize ${title}">${svg('minus')}</button><button class="window-control" data-window-action="maximize" aria-label="Maximize ${title}" aria-pressed="false">${svg('maximize')}</button><button class="window-control close" data-window-action="close" aria-label="Close ${title}">${svg('close')}</button></div></div>`;
     }
 
     function appContent(id) {
@@ -869,7 +869,7 @@
 
     function createWindow(id) {
       const app=apps.find(a=>a.id===id);if(!app)return null;
-      const el=document.createElement('section');el.className='app-window';el.dataset.app=id;el.setAttribute('role','dialog');el.setAttribute('aria-label',app.name);el.style.zIndex=String(++zIndex);
+      const el=document.createElement('section');el.className='app-window';el.dataset.app=id;el.setAttribute('role','region');el.setAttribute('aria-labelledby','win-'+id+'-title');el.style.zIndex=String(++zIndex);
       el.innerHTML=titlebar(id,app.name,app.icon)+`<div class="window-content" data-window-content tabindex="-1">${appContent(id)}</div><div class="resize-handle" aria-hidden="true"></div>`;
       windowsLayer.append(el);
       if(!isSmall()){
@@ -898,9 +898,11 @@
     }
     function finishClosingWindow(id,item) {
       if(appWindows.get(id)!==item)return;
+      const hadFocus=item.el.contains(document.activeElement);
       item.closing=false;clearWindowMotion(item);item.el.remove();appWindows.delete(id);
-      if(focusedApp===id){focusedApp=null;const remaining=[...appWindows.values()].filter(x=>!x.minimized&&!x.minimizing&&!x.closing);if(remaining.length){const next=remaining[remaining.length-1].id;focusWindow(next);focusWindowContent(next);}else{setTopApp(null);document.querySelector(`.dock-button[data-app="${id}"]`)?.focus({preventScroll:true});}}
+      if(focusedApp===id){focusedApp=null;setTopApp(null);}
       updateDockRunning();
+      if(hadFocus)document.querySelector(`.dock-button[data-app="${id}"]`)?.focus({preventScroll:true});
     }
     function closeWindow(id) {
       const item=appWindows.get(id);if(!item||item.closing)return;
@@ -1251,7 +1253,12 @@
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('#quickPanel,#quickButton,#calendarPanel,#clockButton'))closeFloatingPanels();});
     document.addEventListener('keydown',e=>{
       const typing=e.target instanceof HTMLElement&&(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable);
-      if(e.key==='Escape'){const wasOpen=$('#activitiesOverlay').classList.contains('open');toggleActivities(false);closeFloatingPanels();if(wasOpen)$('#activitiesButton').focus({preventScroll:true});return;}
+      if(e.key==='Escape'){
+        if($('#activitiesOverlay').classList.contains('open')){toggleActivities(false);$('#activitiesButton').focus({preventScroll:true});return;}
+        if($('#quickPanel').classList.contains('open')||$('#calendarPanel').classList.contains('open')){closeFloatingPanels();return;}
+        if(focusedApp&&!typing)closeWindow(focusedApp);
+        return;
+      }
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();toggleActivities();return;}
       if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==='t'){e.preventDefault();openApp('terminal');return;}
       if(e.key==='F1'&&!typing){e.preventDefault();openApp('readme');return;}
