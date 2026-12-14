@@ -11,7 +11,7 @@
   <title>Nirav-021 | Stark Systems</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="reactor.css" />
   <style>
     :root {
@@ -21,7 +21,7 @@
       --cyan:#4be1f4; --cyan-soft:rgba(75,225,244,.12); --gold:#ffbd68;
       --red:#ff6170; --text:#e7f4fa; --muted:#88a3b4; --muted-2:#7d9bb0;
       --shadow:0 24px 70px rgba(0,0,0,.5),0 0 0 1px rgba(75,225,244,.13);
-      --topbar:36px; --radius:12px;
+      --topbar:36px; --navh:34px; --radius:12px;
       --font-ui:'Manrope',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
       /* Environment signature: the profile sets the room's floor density, ambient
          tempo and edge light. Consequential Rooms multiplies these at runtime. */
@@ -40,8 +40,9 @@
       --env-grid:52px; --env-tempo:.78; --env-cast:rgba(255,150,70,.18);
     }
     * { box-sizing:border-box; }
-    html,body { width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-ui); }
-    body { user-select:none; -webkit-font-smoothing:antialiased; }
+    html,body { width:100%;height:100%;margin:0;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:var(--font-ui); }
+    body { -webkit-font-smoothing:antialiased; }
+    .topbar,.dock,.window-titlebar,.desktop-icons,.hud-corner,.boot-card { user-select:none; }
     button,input { font:inherit; }
     button { color:inherit; }
     a { color:var(--cyan);text-decoration:none; }
@@ -117,6 +118,11 @@
     .status-pill { color:var(--muted);display:flex;align-items:center;gap:5px; }
     .status-pill .icon { width:14px;height:14px; }
     .clock-button { color:#e2edf4;min-width:118px;justify-content:center; }
+    .primary-nav { position:absolute;z-index:690;inset:var(--topbar) 0 auto;height:var(--navh);display:flex;align-items:center;gap:2px;padding:0 10px;background:rgba(3,9,16,.72);border-bottom:1px solid rgba(111,203,223,.14);backdrop-filter:blur(18px);overflow-x:auto;scrollbar-width:none; }
+    .primary-nav::-webkit-scrollbar { display:none; }
+    .primary-nav button { flex:none;border:0;background:transparent;color:#b9d2de;padding:7px 10px;border-radius:6px;cursor:pointer;font:600 13px var(--font-ui); }
+    .primary-nav button:hover { color:var(--text);background:rgba(75,225,244,.09); }
+    .primary-nav button[aria-current="true"] { color:var(--cyan);background:rgba(75,225,244,.12); }
 
     .dock { position:absolute;z-index:100;left:50%;transform:translateX(-50%);bottom:12px;width:auto;max-width:calc(100vw - 24px);border:1px solid rgba(97,206,231,.2);border-radius:17px;background:rgba(5,16,27,.68);backdrop-filter:blur(20px);box-shadow:0 14px 44px rgba(0,0,0,.32);display:flex;flex-direction:row;align-items:center;padding:8px;gap:7px; }
     .dock-spacer { flex:1; }
@@ -126,20 +132,22 @@
     .dock-button.running::after { content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:16px;height:3px;border-radius:3px 3px 0 0;background:var(--cyan);box-shadow:0 0 10px var(--cyan); }
     .dock-button::before { content:attr(data-label);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,5px);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#071522;color:var(--text);font:10px var(--font-mono);white-space:nowrap;opacity:0;pointer-events:none;transition:.15s; }
     .dock-button:hover::before { opacity:1;transform:translate(-50%,0); }
+    .dock-button[aria-current="true"]::before { opacity:1;transform:translate(-50%,0); }
+    .dock-button[aria-current="true"] .icon { stroke-width:2.4; }
     .dock-rule { width:1px;height:26px;background:var(--line);margin:0 3px; }
 
-    .desktop-area { position:absolute;inset:calc(var(--topbar) + 12px) 14px 78px 14px;z-index:2; }
+    .desktop-area { position:absolute;inset:calc(var(--topbar) + var(--navh) + 12px) 14px 78px 14px;z-index:2; }
     .desktop-icons { position:absolute;top:18px;left:12px;display:grid;grid-template-columns:82px;gap:11px;z-index:3; }
-    .desktop-icon { width:78px;min-height:72px;padding:7px 5px;border:1px solid transparent;border-radius:9px;background:transparent;color:#d5e7ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center;font-size:10px;text-shadow:0 1px 4px #000; }
+    .desktop-icon { width:78px;min-height:72px;padding:7px 5px;border:1px solid transparent;border-radius:9px;background:transparent;color:#d5e7ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center;font-size:11px;text-shadow:0 1px 4px #000; }
     .desktop-icon:hover,.desktop-icon:focus-visible { background:rgba(65,193,221,.12);border-color:var(--line); }
     .desktop-icon .icon { width:27px;height:27px;color:var(--cyan);filter:drop-shadow(0 0 6px rgba(75,225,244,.27)); }
     .desktop-intro { position:absolute;left:clamp(102px,14vw,220px);top:clamp(90px,22vh,180px);z-index:1;max-width:430px;pointer-events:none; }
     .eyebrow { font:600 10px var(--font-mono);letter-spacing:.22em;color:var(--cyan);text-transform:uppercase; }
     .desktop-intro h1 { margin:14px 0 8px;font-size:clamp(32px,5vw,62px);line-height:.98;letter-spacing:-.065em;font-weight:800; }
     .desktop-intro h1 span { color:var(--cyan);text-shadow:0 0 28px rgba(75,225,244,.24); }
-    .desktop-intro p { max-width:355px;color:#94b0bf;font-size:13px;line-height:1.8;margin:0; }
+    .desktop-intro p { max-width:355px;color:#94b0bf;font-size:15px;line-height:1.8;margin:0; }
     .intro-line { width:150px;height:1px;margin:20px 0;background:linear-gradient(90deg,var(--cyan),transparent); }
-    .desktop-meta { display:flex;gap:17px;flex-wrap:wrap;color:var(--muted-2);font:9px var(--font-mono);letter-spacing:.08em; }
+    .desktop-meta { display:flex;gap:17px;flex-wrap:wrap;color:var(--muted-2);font:10px var(--font-mono);letter-spacing:.08em; }
     .desktop-meta b { color:var(--gold);font-weight:500; }
     html[data-theme="ironman"] .topbar { background:rgba(17,7,10,.88);border-bottom-color:rgba(235,173,75,.32); }
     html[data-theme="ironman"] .brand-mark { color:#e95b50;text-shadow:0 0 15px rgba(223,65,57,.24); }
@@ -205,44 +213,49 @@
     .window-control .icon { width:13px;height:13px; }
     .window-content { flex:1;min-height:0;overflow:auto;padding:22px 24px 26px;scrollbar-color:rgba(75,225,244,.34) transparent;scrollbar-width:thin;user-select:text; }
     .window-content::-webkit-scrollbar { width:7px; }.window-content::-webkit-scrollbar-thumb { background:rgba(75,225,244,.25);border-radius:8px; }
-    .window-content h2 { margin:0 0 8px;font-size:23px;letter-spacing:-.04em; }.window-content h3 { margin:0 0 7px;font-size:14px; }
-    .window-content p { color:#a6bdc9;font-size:12px;line-height:1.8; }.window-content .muted { color:var(--muted); }.window-content .mono { font-family:var(--font-mono); }
-    .window-kicker { font:600 9px var(--font-mono);letter-spacing:.19em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px; }
+    .window-content h2 { margin:0 0 8px;font-size:23px;letter-spacing:-.04em; }.window-content h3 { margin:0 0 7px;font-size:16px; }
+    .window-content p { color:#a6bdc9;font-size:15px;line-height:1.62; }.window-content .muted { color:var(--muted); }.window-content .mono { font-family:var(--font-mono); }
+    .window-kicker { font:600 10px var(--font-mono);letter-spacing:.19em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px; }
     .section-rule { height:1px;background:linear-gradient(90deg,var(--line-strong),transparent);margin:18px 0; }
     .info-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:17px; }
     .info-tile,.data-card { border:1px solid var(--line);border-radius:8px;background:rgba(19,47,65,.32);padding:13px; }
-    .info-tile small,.data-card small { display:block;font:9px var(--font-mono);letter-spacing:.11em;color:var(--muted-2);text-transform:uppercase;margin-bottom:6px; }
-    .info-tile strong,.data-card strong { display:block;font-size:12px;font-weight:700;color:#e6f5fb; }
+    .info-tile small,.data-card small { display:block;font:10px var(--font-mono);letter-spacing:.11em;color:var(--muted-2);text-transform:uppercase;margin-bottom:6px; }
+    .info-tile strong,.data-card strong { display:block;font-size:14px;font-weight:700;color:#e6f5fb; }
     .data-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
-    .data-card p { margin:7px 0 0;font-size:11px; }
+    .data-card p { margin:7px 0 0;font-size:13px; }
     .data-card .tag-row { display:flex;flex-wrap:wrap;gap:5px;margin-top:12px; }
-    .tag { padding:4px 7px;border:1px solid var(--line);border-radius:4px;color:#9bc5d4;background:rgba(75,225,244,.05);font:9px var(--font-mono); }
+    .tag { padding:4px 7px;border:1px solid var(--line);border-radius:4px;color:#9bc5d4;background:rgba(75,225,244,.05);font:10px var(--font-mono); }
     .action-row { display:flex;gap:8px;flex-wrap:wrap;margin-top:16px; }
-    .action-btn { min-height:34px;padding:8px 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--cyan-soft);color:var(--cyan);font:600 10px var(--font-mono);cursor:pointer; }
+    .action-btn { min-height:34px;padding:8px 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--cyan-soft);color:var(--cyan);font:600 12px var(--font-mono);cursor:pointer; }
     .action-btn:hover { background:rgba(75,225,244,.2);border-color:var(--cyan); }
     .action-btn.secondary { background:rgba(255,255,255,.035);color:#b7cbd5;border-color:var(--line); }
-    .skill-group { margin:15px 0; }.skill-group h3 { color:var(--gold);font:600 10px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:9px; }
-    .skill-list { display:flex;flex-wrap:wrap;gap:7px; }.skill-chip { font:10px var(--font-mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:rgba(9,35,51,.72);color:#c7dbe4; }
-    .timeline { position:relative;margin:16px 0 0 5px;padding-left:20px;border-left:1px solid var(--line-strong); }.timeline-item { position:relative;padding:0 0 22px; }.timeline-item::before { content:"";position:absolute;left:-25px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan); }.timeline-item .date { color:var(--gold);font:9px var(--font-mono);letter-spacing:.1em; }.timeline-item h3 { margin:6px 0; }
-    .project-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px; }.project-card { border:1px solid var(--line);border-radius:9px;background:linear-gradient(145deg,rgba(17,44,61,.8),rgba(6,20,32,.9));padding:15px;min-height:190px;display:flex;flex-direction:column; }.project-card .project-code { color:var(--gold);font:9px var(--font-mono);letter-spacing:.12em; }.project-card h3 { margin:10px 0 5px;font-size:16px; }.project-card p { font-size:11px;margin:0 0 12px; }.project-card .tag-row { display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;margin-bottom:12px; }.project-card a { font:600 10px var(--font-mono); }
-    .file-browser { display:grid;grid-template-columns:150px 1fr;gap:14px;min-height:280px; }.file-sidebar { border-right:1px solid var(--line);padding-right:12px; }.file-nav { display:block;width:100%;text-align:left;border:0;background:transparent;color:#9bb3c0;padding:8px;border-radius:5px;font:10px var(--font-mono);cursor:pointer; }.file-nav.active,.file-nav:hover { background:var(--cyan-soft);color:var(--cyan); }.file-list { display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;align-content:start; }.file-item { padding:12px 8px;border:1px solid transparent;border-radius:7px;background:rgba(17,45,63,.38);color:#cce0e8;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:10px var(--font-mono); }.file-item:hover { border-color:var(--line-strong);background:var(--cyan-soft); }.file-item .icon { width:26px;height:26px;color:var(--cyan); }.file-item span { overflow-wrap:anywhere;max-width:100%;text-align:center; }
-    .browser-bar { display:flex;align-items:center;gap:7px;padding:8px;border:1px solid var(--line);border-radius:7px;background:rgba(1,10,18,.55);font:10px var(--font-mono);color:var(--muted); }.browser-bar .url { flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }.browser-link { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 3px;border-bottom:1px solid var(--line); }.browser-link strong { display:block;font-size:12px; }.browser-link small { color:var(--muted);font:9px var(--font-mono); }
-    .contact-row { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line); }.contact-row .contact-main { min-width:0; }.contact-row small { display:block;color:var(--muted-2);font:9px var(--font-mono);text-transform:uppercase;letter-spacing:.12em; }.contact-row strong { display:block;margin-top:4px;font-size:12px;word-break:break-word; }
-    .setting-row { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line); }.setting-row strong { display:block;font-size:11px; }.setting-row small { color:var(--muted);font-size:10px; }.setting-row select,.setting-row input { max-width:170px;background:#071521;color:var(--text);border:1px solid var(--line-strong);border-radius:6px;padding:7px;font:10px var(--font-mono); }
+    .skill-group { margin:15px 0; }.skill-group h3 { color:var(--gold);font:600 11px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:9px; }
+    .skill-list { display:flex;flex-wrap:wrap;gap:7px; }.skill-chip { font:12px var(--font-mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:rgba(9,35,51,.72);color:#c7dbe4; }
+    .timeline { position:relative;margin:16px 0 0 5px;padding-left:20px;border-left:1px solid var(--line-strong); }.timeline-item { position:relative;padding:0 0 22px; }.timeline-item::before { content:"";position:absolute;left:-25px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan); }.timeline-item .date { color:var(--gold);font:10px var(--font-mono);letter-spacing:.1em; }.timeline-item h3 { margin:6px 0; }
+    .project-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px; }.project-card { border:1px solid var(--line);border-radius:9px;background:linear-gradient(145deg,rgba(17,44,61,.8),rgba(6,20,32,.9));padding:15px;min-height:190px;display:flex;flex-direction:column; }.project-card .project-code { color:var(--gold);font:10px var(--font-mono);letter-spacing:.12em; }.project-card h3 { margin:10px 0 5px;font-size:16px; }.project-card p { font-size:14px;margin:0 0 12px; }.project-card .tag-row { display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;margin-bottom:12px; }.project-card a { font:600 10px var(--font-mono); }
+    .case-facts { margin:0 0 14px; }
+    .case-facts dt { font:600 10px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-top:10px; }
+    .case-facts dd { margin:3px 0 0;color:#a6bdc9;font-size:14px;line-height:1.6; }
+    .case-shot { margin:14px 0 0;border:1px solid var(--line);border-radius:8px;overflow:hidden; }
+    .case-shot img { display:block;width:100%;height:auto; }
+    .file-browser { display:grid;grid-template-columns:150px 1fr;gap:14px;min-height:280px; }.file-sidebar { border-right:1px solid var(--line);padding-right:12px; }.file-nav { display:block;width:100%;text-align:left;border:0;background:transparent;color:#9bb3c0;padding:8px;border-radius:5px;font:12px var(--font-mono);cursor:pointer; }.file-nav.active,.file-nav:hover { background:var(--cyan-soft);color:var(--cyan); }.file-list { display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;align-content:start; }.file-item { padding:12px 8px;border:1px solid transparent;border-radius:7px;background:rgba(17,45,63,.38);color:#cce0e8;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:12px var(--font-mono); }.file-item:hover { border-color:var(--line-strong);background:var(--cyan-soft); }.file-item .icon { width:26px;height:26px;color:var(--cyan); }.file-item span { overflow-wrap:anywhere;max-width:100%;text-align:center; }
+    .browser-bar { display:flex;align-items:center;gap:7px;padding:8px;border:1px solid var(--line);border-radius:7px;background:rgba(1,10,18,.55);font:11px var(--font-mono);color:var(--muted); }.browser-bar .url { flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }.browser-link { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 3px;border-bottom:1px solid var(--line); }.browser-link strong { display:block;font-size:14px; }.browser-link small { color:var(--muted);font:11px var(--font-mono); }
+    .contact-row { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line); }.contact-row .contact-main { min-width:0; }.contact-row small { display:block;color:var(--muted-2);font:10px var(--font-mono);text-transform:uppercase;letter-spacing:.12em; }.contact-row strong { display:block;margin-top:4px;font-size:14px;word-break:break-word; }
+    .setting-row { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line); }.setting-row strong { display:block;font-size:14px; }.setting-row small { color:var(--muted);font-size:12px; }.setting-row select,.setting-row input { max-width:170px;background:#071521;color:var(--text);border:1px solid var(--line-strong);border-radius:6px;padding:7px;font:12px var(--font-mono); }
     .toggle { width:38px;height:21px;border-radius:20px;padding:3px;border:1px solid var(--line);background:#1a2934;cursor:pointer; }.toggle::after { content:"";display:block;width:13px;height:13px;border-radius:50%;background:#8299a6;transition:transform .16s; }.toggle[aria-pressed="true"] { background:rgba(75,225,244,.22);border-color:var(--cyan); }.toggle[aria-pressed="true"]::after { transform:translateX(16px);background:var(--cyan); }
 
     /* Terminal */
-    .terminal-shell { height:100%;min-height:250px;display:flex;flex-direction:column;background:rgba(1,8,14,.55);border:1px solid rgba(75,225,244,.12);border-radius:7px;padding:14px;font:11px/1.7 var(--font-mono); }
+    .terminal-shell { height:100%;min-height:250px;display:flex;flex-direction:column;background:rgba(1,8,14,.55);border:1px solid rgba(75,225,244,.12);border-radius:7px;padding:14px;font:13px/1.7 var(--font-mono); }
     .terminal-output { flex:1;min-height:0;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#b4cbd5;scrollbar-width:thin; }
     .term-line { margin:0 0 5px; }.term-command { color:#f2f8fb; }.term-muted { color:var(--muted); }.term-good { color:#83dfb0; }.term-warn { color:var(--gold); }.term-error { color:var(--red); }
-    .terminal-input-row { display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);margin-top:9px; }.terminal-input-row label { color:var(--cyan);white-space:nowrap; }.terminal-input { flex:1;min-width:0;background:transparent;border:0;outline:0!important;color:#f1fbff;font:11px var(--font-mono);user-select:text; }.terminal-input::placeholder { color:#7d97a8; }
-    .resume-doc { background:#f8fafc;color:#33475e;border:1px solid var(--line-strong);border-radius:8px;padding:6px 24px 18px;font-size:12px;line-height:1.75;box-shadow:inset 0 0 0 1px #fff; }
+    .terminal-input-row { display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);margin-top:9px; }.terminal-input-row label { color:var(--cyan);white-space:nowrap; }.terminal-input { flex:1;min-width:0;background:transparent;border:0;outline:0!important;color:#f1fbff;font:13px var(--font-mono);user-select:text; }.terminal-input::placeholder { color:#7d97a8; }
+    .resume-doc { background:#f8fafc;color:#33475e;border:1px solid var(--line-strong);border-radius:8px;padding:6px 24px 18px;font-size:14px;line-height:1.75;box-shadow:inset 0 0 0 1px #fff; }
     .resume-doc p { color:#3d4e5e; }
     .resume-doc .r-name { font-size:27px;letter-spacing:-.02em;color:#2f4bd7;margin:14px 0 2px; }
     .resume-doc .r-rule { width:110px;height:4px;border-radius:4px;background:linear-gradient(90deg,#4f7cff,#8b4fd8);margin:4px 0 12px; }
     .resume-doc .r-contact { margin:0; }
     .resume-doc .r-contact a { color:#2563eb; }
-    .resume-doc h3 { margin:24px 0 8px;font-size:15px;color:#33475e;border-bottom:2px solid #dbe4ef;padding-bottom:5px; }
+    .resume-doc h3 { margin:24px 0 8px;font-size:16px;color:#33475e;border-bottom:2px solid #dbe4ef;padding-bottom:5px; }
     .resume-doc h4 { margin:13px 0 1px;font-size:13px;color:#111827; }
     .resume-doc .r-sub { color:#5b6b7c;margin:0 0 5px;font-style:italic; }
     .resume-doc .r-date { float:right;color:#5b6b7c;font-weight:400;font-style:normal; }
@@ -255,9 +268,9 @@
     .overlay.open { display:flex; }.overlay-panel { width:min(850px,100%);max-height:90%;overflow:auto;border:1px solid var(--line-strong);border-radius:14px;background:rgba(6,19,31,.97);box-shadow:0 28px 90px rgba(0,0,0,.6);padding:22px; }
     .overlay-head { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px; }.overlay-head h2 { margin:0;font-size:20px;letter-spacing:-.04em; }.overlay-head p { color:var(--muted);font:9px var(--font-mono);margin:4px 0 0; }
     .launcher-search { width:100%;padding:13px 14px;border-radius:8px;border:1px solid var(--line-strong);background:rgba(0,0,0,.25);color:var(--text);font:12px var(--font-mono);outline:0; }.launcher-search:focus { box-shadow:0 0 0 3px rgba(75,225,244,.1); }
-    .launcher-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:18px; }.launcher-app { min-height:104px;border:1px solid transparent;border-radius:9px;background:rgba(18,47,65,.35);color:#d2e4ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-size:11px; }.launcher-app:hover { border-color:var(--line-strong);background:var(--cyan-soft); }.launcher-app .icon { width:26px;height:26px;color:var(--cyan); }
-    .quick-panel { position:absolute;z-index:800;right:10px;top:42px;width:min(320px,calc(100vw - 20px));padding:15px;border:1px solid var(--line-strong);border-radius:12px;background:rgba(6,19,31,.97);box-shadow:var(--shadow);display:none; }.quick-panel.open { display:block; }.quick-panel h3 { margin:0 0 12px;font:600 10px var(--font-mono);letter-spacing:.13em;color:var(--cyan); }.quick-grid { display:grid;grid-template-columns:1fr 1fr;gap:8px; }.quick-tile { border:1px solid var(--line);border-radius:8px;background:rgba(75,225,244,.07);padding:12px;text-align:left;cursor:pointer; }.quick-tile:hover { border-color:var(--cyan); }.quick-tile strong { display:block;font-size:10px; }.quick-tile small { display:block;margin-top:4px;color:var(--muted);font:9px var(--font-mono); }
-    .toast-stack { position:absolute;z-index:1200;right:16px;bottom:84px;display:flex;flex-direction:column;gap:8px;pointer-events:none; }.toast { min-width:230px;max-width:330px;padding:11px 13px;border:1px solid var(--line-strong);border-radius:8px;background:rgba(5,19,31,.96);box-shadow:0 12px 32px rgba(0,0,0,.4);animation:toast-in .18s ease-out; }.toast strong { display:block;color:var(--cyan);font:600 10px var(--font-mono);margin-bottom:4px; }.toast span { color:#adc4cf;font-size:10px;line-height:1.5; }.toast.out { opacity:0;transform:translateX(12px);transition:.2s; }
+    .launcher-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:18px; }.launcher-app { min-height:104px;border:1px solid transparent;border-radius:9px;background:rgba(18,47,65,.35);color:#d2e4ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;font-size:13px; }.launcher-app:hover { border-color:var(--line-strong);background:var(--cyan-soft); }.launcher-app .icon { width:26px;height:26px;color:var(--cyan); }
+    .quick-panel { position:absolute;z-index:800;right:10px;top:42px;width:min(320px,calc(100vw - 20px));padding:15px;border:1px solid var(--line-strong);border-radius:12px;background:rgba(6,19,31,.97);box-shadow:var(--shadow);display:none; }.quick-panel.open { display:block; }.quick-panel h3 { margin:0 0 12px;font:600 10px var(--font-mono);letter-spacing:.13em;color:var(--cyan); }.quick-grid { display:grid;grid-template-columns:1fr 1fr;gap:8px; }.quick-tile { border:1px solid var(--line);border-radius:8px;background:rgba(75,225,244,.07);padding:12px;text-align:left;cursor:pointer; }.quick-tile:hover { border-color:var(--cyan); }.quick-tile strong { display:block;font-size:12px; }.quick-tile small { display:block;margin-top:4px;color:var(--muted);font:10px var(--font-mono); }
+    .toast-stack { position:absolute;z-index:1200;right:16px;bottom:84px;display:flex;flex-direction:column;gap:8px;pointer-events:none; }.toast { min-width:230px;max-width:330px;padding:11px 13px;border:1px solid var(--line-strong);border-radius:8px;background:rgba(5,19,31,.96);box-shadow:0 12px 32px rgba(0,0,0,.4);animation:toast-in .18s ease-out; }.toast strong { display:block;color:var(--cyan);font:600 11px var(--font-mono);margin-bottom:4px; }.toast span { color:#adc4cf;font-size:12px;line-height:1.5; }.toast.out { opacity:0;transform:translateX(12px);transition:.2s; }
     @keyframes toast-in { from { opacity:0;transform:translateX(10px); }to { opacity:1;transform:none; } }
 
     /* Boot sequence */
@@ -293,17 +306,18 @@
     html[data-theme="ironman"] .boot-progress { background:rgba(234,83,69,.2); }
     html[data-theme="ironman"] .boot-progress span { background:linear-gradient(90deg,#ba3032,#f1c46b);box-shadow:0 0 12px rgba(244,169,83,.65); }
 
-    .calendar-panel { position:absolute;z-index:820;right:155px;top:42px;width:250px;padding:14px;border:1px solid var(--line-strong);border-radius:10px;background:rgba(6,19,31,.97);box-shadow:var(--shadow);display:none; }.calendar-panel.open { display:block; }.calendar-panel strong { color:var(--cyan);font:600 10px var(--font-mono); }.calendar-panel p { color:var(--muted);font-size:10px;line-height:1.6; }
+    .calendar-panel { position:absolute;z-index:820;right:155px;top:42px;width:250px;padding:14px;border:1px solid var(--line-strong);border-radius:10px;background:rgba(6,19,31,.97);box-shadow:var(--shadow);display:none; }.calendar-panel.open { display:block; }.calendar-panel strong { color:var(--cyan);font:600 11px var(--font-mono); }.calendar-panel p { color:var(--muted);font-size:12px;line-height:1.6; }
     .resize-handle { position:absolute;right:2px;bottom:2px;width:16px;height:16px;cursor:nwse-resize;touch-action:none;opacity:.55; }.resize-handle::before { content:"";position:absolute;right:3px;bottom:3px;width:8px;height:8px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan); }
 
     @media (max-width:850px) { .reactor-wrap { width:38vw;right:20px;opacity:.45; }.desktop-intro { left:clamp(78px,13vw,130px);top:26vh;max-width:360px; }.desktop-intro h1 { font-size:clamp(30px,7vw,48px); }.hud-corner { display:none; }.top-center { display:none; } }
     @media (max-width:700px) { .top-title { display:none; } }
     @media (max-width:620px) {
+      .desktop { height:auto;min-height:100dvh;overflow:visible; }
       .topbar { padding:0 7px; }.top-right { gap:2px; }.top-right .status-pill,.top-right .hide-mobile { display:none; }.brand-mark { font-size:9px; }.top-title { display:none; }.clock-button { min-width:auto;font-size:10px; }
       .dock { top:auto;left:50%;transform:translateX(-50%);bottom:9px;width:auto;height:57px;flex-direction:row;padding:6px 8px;border-radius:15px;gap:4px;max-width:calc(100vw - 18px); }.dock-button { width:39px;height:39px; }.dock-button::before { display:none; }.dock-spacer,.dock-rule { display:none; }.dock-button .icon { width:19px;height:19px; }
-      .desktop-area { inset:calc(var(--topbar) + 8px) 6px 72px 6px; }.desktop-icons { left:8px;top:8px;grid-template-columns:66px;gap:5px; }.desktop-icon { width:62px;min-height:63px;font-size:9px; }.desktop-icon .icon { width:23px;height:23px; }.desktop-intro { top:24vh;left:80px;right:10px;max-width:none; }.desktop-intro h1 { font-size:clamp(29px,9vw,42px); }.desktop-intro p { font-size:11px; }.desktop-meta { gap:8px;font-size:8px; }.reactor-wrap { top:39%;right:-42px;width:65vw;opacity:.23; }
+      .desktop-area { inset:calc(var(--topbar) + var(--navh) + 8px) 6px 72px 6px; }.desktop-icons { left:8px;top:8px;grid-template-columns:66px;gap:5px; }.desktop-icon { width:62px;min-height:63px;font-size:10px; }.desktop-icon .icon { width:23px;height:23px; }.desktop-intro { top:24vh;left:80px;right:10px;max-width:none; }.desktop-intro h1 { font-size:clamp(29px,9vw,42px); }.desktop-intro p { font-size:11px; }.desktop-meta { gap:8px;font-size:8px; }.reactor-wrap { top:39%;right:-42px;width:65vw;opacity:.23; }
       .app-window { left:7px!important;top:7px!important;width:calc(100% - 14px)!important;height:calc(100% - 14px)!important;min-width:0;min-height:0;border-radius:10px; }.app-window.maximized { left:7px!important;top:7px!important;width:calc(100% - 14px)!important;height:calc(100% - 14px)!important; }.window-titlebar { height:42px;min-height:42px; }.window-tag { display:none; }.window-content { padding:17px 15px 23px; }.project-list,.data-grid { grid-template-columns:1fr; }.info-grid { grid-template-columns:1fr 1fr; }.file-browser { grid-template-columns:104px 1fr; }.file-list { grid-template-columns:repeat(2,minmax(0,1fr)); }.resize-handle { display:none; }
-      .overlay { padding:10px; }.overlay-panel { padding:15px;max-height:94%; }.launcher-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }.launcher-app { min-height:85px;font-size:10px; }.quick-panel { top:41px;right:7px; }.calendar-panel { right:7px;top:41px; }.toast-stack { right:8px;bottom:76px; }.toast { min-width:0;max-width:calc(100vw - 24px);padding:8px 10px; }.toast span { font-size:9px; }
+      .overlay { padding:10px; }.overlay-panel { padding:15px;max-height:94%; }.launcher-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }.launcher-app { min-height:85px;font-size:12px; }.quick-panel { top:41px;right:7px; }.calendar-panel { right:7px;top:41px; }.toast-stack { right:8px;bottom:76px; }.toast { min-width:0;max-width:calc(100vw - 24px);padding:8px 10px; }.toast span { font-size:10px; }
       html[data-theme="ironman"] .reactor-wrap { right:-10px;width:58vw;opacity:.65; } html[data-theme="workshop"] .reactor-wrap { right:-10px;width:58vw;opacity:.25; }
     }
     /* Short viewports (landscape phones, split-screen): the 5-icon column is
@@ -333,6 +347,7 @@
     .window-control { width:31px;height:28px; }
     .dock-button:hover::before,.dock-button:focus-visible::before { opacity:1;transform:translate(-50%,0); }
     .desktop-intro h1,.desktop-intro p { pointer-events:auto;user-select:text; }
+    .desktop-intro .intro-actions { pointer-events:auto; margin-top:20px; }
     a.action-btn { display:inline-flex;align-items:center;text-decoration:none; }
     .window-content a:not(.action-btn) { text-underline-offset:3px; }
     .window-content a:not(.action-btn):hover { text-decoration:underline; }
@@ -402,6 +417,14 @@
       </div>
     </header>
 
+    <nav class="primary-nav" aria-label="Primary">
+      <button type="button" data-open="about">About</button>
+      <button type="button" data-open="projects">Projects</button>
+      <button type="button" data-open="experience">Experience</button>
+      <button type="button" data-open="resume">Resume</button>
+      <button type="button" data-open="contact">Contact</button>
+    </nav>
+
     <nav class="dock" id="dock" aria-label="Application dock">
       <button class="dock-button" data-app="activities" data-label="Activities" aria-label="Open Activities"><svg class="icon"><use href="#i-grid"/></svg></button>
       <div class="dock-rule"></div>
@@ -420,7 +443,7 @@
       <div class="desktop-icons">
         <button class="desktop-icon" data-open="about"><svg class="icon"><use href="#i-user"/></svg><span>About Me</span></button>
         <button class="desktop-icon" data-open="projects"><svg class="icon"><use href="#i-code"/></svg><span>Projects</span></button>
-        <button class="desktop-icon" data-open="files"><svg class="icon"><use href="#i-folder"/></svg><span>Home</span></button>
+        <button class="desktop-icon" data-open="files"><svg class="icon"><use href="#i-folder"/></svg><span>Files</span></button>
         <button class="desktop-icon" data-open="terminal"><svg class="icon"><use href="#i-terminal"/></svg><span>Terminal</span></button>
         <button class="desktop-icon" data-open="resume"><svg class="icon"><use href="#i-file"/></svg><span>Resume</span></button>
       </div>
@@ -428,6 +451,11 @@
         <div class="eyebrow">STARK INDUSTRIES // PERSONAL R&amp;D</div>
         <h1>NIRAV<br/><span>SHARMA_021</span></h1>
         <p>Developer. Open-source contributor. Building AI-powered tools and software that solves real problems.</p>
+        <div class="action-row intro-actions">
+          <button class="action-btn" type="button" data-open="projects">VIEW PROJECTS ↗</button>
+          <button class="action-btn secondary" type="button" data-open="resume">VIEW RESUME</button>
+          <button class="action-btn secondary" type="button" data-open="contact">CONTACT</button>
+        </div>
         <div class="intro-line"></div>
         <div class="desktop-meta"><span>LOCATION <b>JAIPUR, IN</b></span><span>ROLE <b>STUDENT DEVELOPER</b></span></div>
       </div>
@@ -773,7 +801,12 @@
     function updateDockRunning() {
       $$('.dock-button[data-app]').forEach(b=>{
         const item=appWindows.get(b.dataset.app);b.classList.toggle('running',!!item);
-        b.classList.toggle('active',!!item&&focusedApp===b.dataset.app&&!item.minimized);
+        const active=!!item&&focusedApp===b.dataset.app&&!item.minimized;
+        b.classList.toggle('active',active);
+        if(active)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+      });
+      $$('.primary-nav [data-open]').forEach(b=>{
+        if(focusedApp===b.dataset.open)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
       });
       // Stage light: room dims while any window is actually on screen.
       $('#desktop').classList.toggle('is-focus',[...appWindows.values()].some(w=>!w.minimized&&!w.closing&&!w.minimizing));
@@ -799,21 +832,34 @@
     ['pointerdown','pointermove','keydown','wheel'].forEach(type=>addEventListener(type,noteEnvActivity,{passive:true,capture:true}));
     updateEnvState();
     function titlebar(id,title,icon) {
-      return `<div class="window-titlebar" data-drag-handle><span class="window-appicon">${svg(icon)}</span><span class="window-title">${title}</span><span class="window-tag">STARK OS / APP</span><div class="window-controls"><button class="window-control" data-window-action="minimize" aria-label="Minimize ${title}">${svg('minus')}</button><button class="window-control" data-window-action="maximize" aria-label="Maximize ${title}" aria-pressed="false">${svg('maximize')}</button><button class="window-control close" data-window-action="close" aria-label="Close ${title}">${svg('close')}</button></div></div>`;
+      return `<div class="window-titlebar" data-drag-handle><span class="window-appicon">${svg(icon)}</span><span class="window-title" id="win-${id}-title">${title}</span><span class="window-tag">STARK OS / APP</span><div class="window-controls"><button class="window-control" data-window-action="minimize" aria-label="Minimize ${title}">${svg('minus')}</button><button class="window-control" data-window-action="maximize" aria-label="Maximize ${title}" aria-pressed="false">${svg('maximize')}</button><button class="window-control close" data-window-action="close" aria-label="Close ${title}">${svg('close')}</button></div></div>`;
     }
 
     function appContent(id) {
       switch(id) {
-        case 'about': return `<div class="window-kicker">IDENTITY FILE // 021</div><h2>Nirav Sharma</h2><p>Student developer exploring AI-powered products, full-stack engineering and open-source software. Currently pursuing a B.Tech in Computer Science and Engineering at JECRC University, Jaipur.</p><div class="info-grid"><div class="info-tile"><small>Academic status</small><strong>${profile.degree} · ${profile.years}</strong></div><div class="info-tile"><small>Institution</small><strong>${profile.university}</strong></div><div class="info-tile"><small>Primary focus</small><strong>AI + Full Stack</strong></div><div class="info-tile"><small>Open source</small><strong>Contributor &amp; Reviewer</strong></div></div><div class="section-rule"></div><div class="window-kicker">CURRENT DIRECTIVE</div><p>${profile.focus}. Interested in collaborating on open-source projects and building practical developer tools.</p><div class="action-row"><button class="action-btn" data-open-app="projects">VIEW PROJECTS ↗</button><button class="action-btn secondary" data-open-app="resume">VIEW RESUME</button><button class="action-btn secondary" data-open-app="contact">CONTACT</button></div>`;
-        case 'projects': return `<div class="window-kicker">R&amp;D ARCHIVE // SELECTED BUILDS</div><h2>Projects</h2><p>Selected work from the public project record. Repositories are private for now — reach out via Contact for details.</p><div class="project-list"><article class="project-card"><span class="project-code">PROJECT 001 / AI PRODUCTIVITY</span><h3>Lazy Notes</h3><p>AI-powered note-taking app designed to summarize, rewrite and organize notes.</p><div class="tag-row"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Gemini API</span></div><span class="muted mono">REPOSITORY PRIVATE — AVAILABLE ON REQUEST</span></article><article class="project-card"><span class="project-code">PROJECT 002 / MOBILE + WEB</span><h3>FoodPolicer</h3><p>Meal-scanning product that surfaces nutrition and ingredient information with an AI-powered verdict.</p><div class="tag-row"><span class="tag">React Native</span><span class="tag">Next.js</span><span class="tag">Gemini API</span><span class="tag">PostgreSQL</span></div><span class="muted mono">REPOSITORY PRIVATE — AVAILABLE ON REQUEST</span></article></div><div class="section-rule"></div><p class="muted mono">More builds will appear here when their repositories are ready to share.</p>`;
-        case 'skills': return `<div class="window-kicker">TECHNICAL INVENTORY // TOOLKIT</div><h2>Skills &amp; technologies</h2><p>Technologies listed in the portfolio source profile.</p><div class="skill-group"><h3>Languages</h3><div class="skill-list">${['JavaScript','TypeScript'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>Frontend</h3><div class="skill-list">${['React.js','Next.js','React Native','HTML','CSS'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>AI Systems &amp; Tools</h3><div class="skill-list">${['Gemini API','LLM Integration','RAG Systems','Cursor','OpenCode','Claude Code','Antigravity'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>Testing &amp; Version Control</h3><div class="skill-list">${['Git','Jest','React Testing Library'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><p class="muted mono">This is a technology inventory, not a proficiency ranking.</p>`;
-        case 'experience': return `<div class="window-kicker">CONTRIBUTION LOG // OPEN SOURCE</div><h2>Experience &amp; contributions</h2><div class="timeline"><div class="timeline-item"><span class="date">C4GT DMP 2026 · COMPLETED</span><h3>DMP Intern · Contributor</h3><p>Refactor Temperament for Sugar Labs Music Blocks. Work covered any-EDO and non-EDO tuning, a custom pitch block, scale and mode builder, temperament visualizer, and import/export.</p><p class="mono"><a href="${profile.temperament}" target="_blank" rel="noopener noreferrer">VIEW ISSUE #7171 ↗</a></p></div><div class="timeline-item"><span class="date">JAN 2026 – PRESENT · OPEN SOURCE</span><h3>Sugar Labs · Music Blocks</h3><p>Contributor and reviewer on an open-source visual programming environment for music and mathematics. Tech listed: JavaScript, Tone.js and Jest.</p><p class="mono"><a href="${profile.musicBlocks}" target="_blank" rel="noopener noreferrer">OPEN MUSIC BLOCKS ↗</a></p></div></div>`;
+        case 'about': return `<div class="window-kicker">ABOUT</div><h2>Nirav Sharma</h2><p>Student developer exploring AI-powered products, full-stack engineering and open-source software. Currently pursuing a B.Tech in Computer Science and Engineering at JECRC University, Jaipur.</p><div class="info-grid"><div class="info-tile"><small>Academic status</small><strong>${profile.degree} · ${profile.years}</strong></div><div class="info-tile"><small>Institution</small><strong>${profile.university}</strong></div><div class="info-tile"><small>Primary focus</small><strong>AI + Full Stack</strong></div><div class="info-tile"><small>Open source</small><strong>Contributor &amp; Reviewer</strong></div></div><div class="section-rule"></div><div class="window-kicker">CURRENT DIRECTIVE</div><p>${profile.focus}. Interested in collaborating on open-source projects and building practical developer tools.</p><div class="action-row"><button class="action-btn" data-open-app="projects">VIEW PROJECTS ↗</button><button class="action-btn secondary" data-open-app="resume">VIEW RESUME</button><button class="action-btn secondary" data-open-app="contact">CONTACT</button><button class="action-btn secondary" data-open-app="skills">VIEW SKILLS</button></div>`;
+        case 'projects': return `<div class="window-kicker">PROJECTS</div><h2>Projects</h2><p>Two products built end to end. Both repositories are private while the work is unfinished — ask for a walkthrough and I will open the code and the decisions behind it.</p><div class="project-list">
+<article class="project-card"><span class="project-code">PROJECT 001 / AI PRODUCTIVITY</span><h3>Lazy Notes</h3>
+<dl class="case-facts"><dt>Problem</dt><dd>Handwritten student notes are slow to re-read and impossible to search.</dd><dt>Built</dt><dd>An AI handwriting-to-text web app that turns photographed notes into clean text, with a responsive React upload and transcription interface built for use between lectures.</dd><dt>Decisions</dt><dd>A hosted Gemini-family model (Gemma 4 31B API) instead of a local OCR pipeline, so accuracy improves without shipping a model to the browser. TypeScript across the app.</dd></dl>
+<div class="tag-row"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Gemini API</span></div>
+<a class="case-link" href="mailto:021nirav@gmail.com?subject=Project%20walkthrough%20%E2%80%94%20Lazy%20Notes">REQUEST A WALKTHROUGH ↗</a>
+<!-- <figure class="case-shot"><img src="assets/case-lazy-notes.png" alt="Lazy Notes transcription screen" loading="lazy"></figure> -->
+</article>
+<article class="project-card"><span class="project-code">PROJECT 002 / MOBILE + WEB</span><h3>FoodPolicer</h3>
+<dl class="case-facts"><dt>Problem</dt><dd>Nutrition labels are unreadable in a shop, and a single score says nothing about your own allergies or diet.</dd><dt>Built</dt><dd>A packaged-food analyser that scans ingredients and returns a personalised health score, a weekly Junk Budget tracker, and a Good / Bad / Ugly ingredient breakdown.</dd><dt>Decisions</dt><dd>Personalisation from allergies, dietary preference and existing conditions rather than one score for everyone. React Native and Expo for one codebase on both platforms, Postgres for the weekly history.</dd></dl>
+<div class="tag-row"><span class="tag">React Native</span><span class="tag">Expo</span><span class="tag">Next.js</span><span class="tag">PostgreSQL</span><span class="tag">Gemini API</span><span class="tag">ML Kit</span></div>
+<a class="case-link" href="mailto:021nirav@gmail.com?subject=Project%20walkthrough%20%E2%80%94%20FoodPolicer">REQUEST A WALKTHROUGH ↗</a>
+<!-- <figure class="case-shot"><img src="assets/case-foodpolicer.png" alt="FoodPolicer verdict screen" loading="lazy"></figure> -->
+</article>
+</div>`;
+        case 'skills': return `<div class="window-kicker">SKILLS</div><h2>Skills &amp; technologies</h2><p>Technologies listed in the portfolio source profile.</p><div class="skill-group"><h3>Languages</h3><div class="skill-list">${['JavaScript','TypeScript'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>Frontend</h3><div class="skill-list">${['React.js','Next.js','React Native','HTML','CSS'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>AI Systems &amp; Tools</h3><div class="skill-list">${['Gemini API','LLM Integration','RAG Systems','Cursor','OpenCode','Claude Code','Antigravity'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><div class="skill-group"><h3>Testing &amp; Version Control</h3><div class="skill-list">${['Git','Jest','React Testing Library'].map(x=>`<span class="skill-chip">${x}</span>`).join('')}</div></div><p class="muted mono">This is a technology inventory, not a proficiency ranking.</p>`;
+        case 'experience': return `<div class="window-kicker">EXPERIENCE</div><h2>Experience &amp; contributions</h2><div class="timeline"><div class="timeline-item"><span class="date">C4GT DMP 2026 · COMPLETED</span><h3>DMP Intern · Contributor</h3><p>Refactor Temperament for Sugar Labs Music Blocks. Work covered any-EDO and non-EDO tuning, a custom pitch block, scale and mode builder, temperament visualizer, and import/export.</p><p class="mono"><a href="${profile.temperament}" target="_blank" rel="noopener noreferrer">VIEW ISSUE #7171 ↗</a></p></div><div class="timeline-item"><span class="date">JAN 2026 – PRESENT · OPEN SOURCE</span><h3>Sugar Labs · Music Blocks</h3><p>Contributor and reviewer on an open-source visual programming environment for music and mathematics. Tech listed: JavaScript, Tone.js and Jest.</p><p class="mono"><a href="${profile.musicBlocks}" target="_blank" rel="noopener noreferrer">OPEN MUSIC BLOCKS ↗</a></p></div></div>`;
         case 'files': return `<div class="window-kicker">HOME // NIRAV</div><h2>File Manager</h2><p class="mono muted">/home/nirav/portfolio</p><div class="file-browser"><aside class="file-sidebar"><button class="file-nav active" data-file-folder="home">⌂ &nbsp; Home</button><button class="file-nav" data-file-folder="projects">▧ &nbsp; Projects</button><button class="file-nav" data-file-folder="profile">▤ &nbsp; Profile</button></aside><div class="file-list" id="fileList"><button class="file-item" data-file-open="about">${svg('file')}<span>about.txt</span></button><button class="file-item" data-file-open="projects">${svg('file')}<span>projects/</span></button><button class="file-item" data-file-open="skills">${svg('file')}<span>skills.json</span></button><button class="file-item" data-file-open="experience">${svg('file')}<span>experience.md</span></button><button class="file-item" data-file-open="contact">${svg('file')}<span>contact.vcf</span></button><button class="file-item" data-file-open="resume">${svg('file')}<span>NiravSharmaResume.pdf</span></button><button class="file-item" data-file-open="terminal">${svg('terminal')}<span>terminal</span></button></div></div>`;
-        case 'browser': return `<div class="window-kicker">WEB // TRUSTED DESTINATIONS</div><h2>Browser</h2><div class="browser-bar">${svg('shield')}<span class="url">stark://bookmarks — external links open in a new tab</span></div><div style="margin-top:16px"><div class="browser-link"><div><strong>GitHub · 021nirav-blip</strong><small>github.com/021nirav-blip</small></div><a href="${profile.github}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="browser-link"><div><strong>LinkedIn · Nirav Sharma</strong><small>linkedin.com/in/nirav-sharma-243258382</small></div><a href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="browser-link"><div><strong>Sugar Labs · Music Blocks</strong><small>github.com/sugarlabs/musicblocks</small></div><a href="${profile.musicBlocks}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="browser-link"><div><strong>Portfolio · GitHub Pages</strong><small>021nirav-blip.github.io/021nirav-blip</small></div><a href="${profile.portfolio}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div></div><p class="muted">This is a bookmark launcher, not an embedded general-purpose web browser.</p>`;
-        case 'contact': return `<div class="window-kicker">COMMUNICATIONS // CHANNELS OPEN</div><h2>Establish contact</h2><p>Use the verified contact destinations below.</p><div class="contact-row"><div class="contact-main"><small>Email</small><strong>${profile.email}</strong></div><button class="action-btn" data-copy="${profile.email}">COPY</button></div><div class="contact-row"><div class="contact-main"><small>GitHub</small><strong>${profile.handle}</strong></div><a class="action-btn" href="${profile.github}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="contact-row"><div class="contact-main"><small>LinkedIn</small><strong>Nirav Sharma</strong></div><a class="action-btn" href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="contact-row"><div class="contact-main"><small>Resume</small><strong>NiravSharmaResume.pdf</strong></div><button class="action-btn" data-open-app="resume">OPEN ↗</button></div><div class="action-row"><a class="action-btn" href="mailto:${profile.email}">SEND EMAIL ↗</a><a class="action-btn secondary" href="${profile.resume}" download="NiravSharmaResume.pdf">DOWNLOAD RESUME ↓</a></div>`;
-        case 'jarvis': return `<div class="window-kicker">STARK AI INTERFACE // LOCAL BRIEFING</div><div class="jarvis-panel"><div class="jarvis-orb">${svg('spark')}</div><div><h3>J.A.R.V.I.S. ONLINE</h3><p>Just A Rather Very Intelligent System — portfolio briefing module.</p></div></div><div class="section-rule"></div><h2>Good day.</h2><p>I can provide a spoken summary of this portfolio using your browser's built-in speech engine. This module does not connect to a remote AI model or microphone.</p><div class="data-grid"><div class="data-card"><small>Operator</small><strong>Nirav Sharma</strong><p>B.Tech CSE · JECRC University</p></div><div class="data-card"><small>Current focus</small><strong>AI + Open Source</strong><p>Developer tools and full-stack projects</p></div></div><div class="action-row"><button class="action-btn" data-voice-briefing>▶ PLAY VOICE BRIEFING</button><button class="action-btn secondary" data-open-app="projects">OPEN PROJECTS</button></div><p class="muted mono" id="voiceStatus" style="margin-top:12px">VOICE ENGINE: ${('speechSynthesis' in window)?'AVAILABLE':'NOT AVAILABLE IN THIS BROWSER'}</p>`;
-        case 'terminal': return `<div class="window-kicker">LOCAL CONSOLE // PORTFOLIO COMMANDS</div><div class="terminal-shell"><div class="terminal-output" aria-live="polite"></div><div class="terminal-input-row"><label>${preferences.theme==='ironman'?'nirav@ironman:~$':'nirav@stark-os:~$'}</label><input class="terminal-input" type="text" autocomplete="off" spellcheck="false" placeholder="type help to begin" aria-label="Terminal command" /></div></div>`;
-        case 'resume': return `<div class="window-kicker">PERSONNEL FILE // RENDERED VIEWER</div>
+        case 'browser': return `<div class="window-kicker">LINKS</div><h2>Browser</h2><div class="browser-bar">${svg('shield')}<span class="url">stark://bookmarks — external links open in a new tab</span></div><div style="margin-top:16px"><div class="browser-link"><div><strong>GitHub · 021nirav-blip</strong><small>github.com/021nirav-blip</small></div><a href="${profile.github}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="browser-link"><div><strong>LinkedIn · Nirav Sharma</strong><small>linkedin.com/in/nirav-sharma-243258382</small></div><a href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="browser-link"><div><strong>Sugar Labs · Music Blocks</strong><small>github.com/sugarlabs/musicblocks</small></div><a href="${profile.musicBlocks}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="browser-link"><div><strong>Portfolio · GitHub Pages</strong><small>021nirav-blip.github.io/021nirav-blip</small></div><a href="${profile.portfolio}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div></div><p class="muted">This is a bookmark launcher, not an embedded general-purpose web browser.</p>`;
+        case 'contact': return `<div class="window-kicker">CONTACT</div><h2>Establish contact</h2><p>Use the verified contact destinations below.</p><div class="contact-row"><div class="contact-main"><small>Email</small><strong>${profile.email}</strong></div><button class="action-btn" data-copy="${profile.email}">COPY</button></div><div class="contact-row"><div class="contact-main"><small>GitHub</small><strong>${profile.handle}</strong></div><a class="action-btn" href="${profile.github}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="contact-row"><div class="contact-main"><small>LinkedIn</small><strong>Nirav Sharma</strong></div><a class="action-btn" href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">OPEN ↗</a></div><div class="contact-row"><div class="contact-main"><small>Resume</small><strong>NiravSharmaResume.pdf</strong></div><button class="action-btn" data-open-app="resume">OPEN ↗</button></div><div class="action-row"><a class="action-btn" href="mailto:${profile.email}">SEND EMAIL ↗</a><a class="action-btn secondary" href="${profile.resume}" download="NiravSharmaResume.pdf">DOWNLOAD RESUME ↓</a></div>`;
+        case 'jarvis': return `<div class="window-kicker">BRIEFING</div><div class="jarvis-panel"><div class="jarvis-orb">${svg('spark')}</div><div><h3>J.A.R.V.I.S. ONLINE</h3><p>Just A Rather Very Intelligent System — portfolio briefing module.</p></div></div><div class="section-rule"></div><h2>Good day.</h2><p>I can provide a spoken summary of this portfolio using your browser's built-in speech engine. This module does not connect to a remote AI model or microphone.</p><div class="data-grid"><div class="data-card"><small>Operator</small><strong>Nirav Sharma</strong><p>B.Tech CSE · JECRC University</p></div><div class="data-card"><small>Current focus</small><strong>AI + Open Source</strong><p>Developer tools and full-stack projects</p></div></div><div class="action-row"><button class="action-btn" data-voice-briefing>▶ PLAY VOICE BRIEFING</button><button class="action-btn secondary" data-open-app="projects">OPEN PROJECTS</button></div><p class="muted mono" id="voiceStatus" style="margin-top:12px">VOICE ENGINE: ${('speechSynthesis' in window)?'AVAILABLE':'NOT AVAILABLE IN THIS BROWSER'}</p>`;
+        case 'terminal': return `<div class="window-kicker">TERMINAL</div><div class="terminal-shell"><div class="terminal-output" aria-live="polite"></div><div class="terminal-input-row"><label>${preferences.theme==='ironman'?'nirav@ironman:~$':'nirav@stark-os:~$'}</label><input class="terminal-input" type="text" autocomplete="off" spellcheck="false" placeholder="type help to begin" aria-label="Terminal command" /></div></div>`;
+        case 'resume': return `<div class="window-kicker">RESUME</div>
           <div class="action-row" style="margin:0 0 14px"><a class="action-btn" href="${profile.resume}" target="_blank" rel="noopener noreferrer">OPEN PDF ↗</a><a class="action-btn secondary" href="${profile.resume}" download="NiravSharmaResume.pdf">DOWNLOAD PDF ↓</a><button class="action-btn secondary" data-open-app="contact">CONTACT</button></div>
           <article class="resume-doc" aria-label="Resume of Nirav Sharma">
             <h2 class="r-name">Resume</h2><div class="r-rule"></div>
@@ -837,7 +883,7 @@
             <ul><li>Won a Gold Medal in the SOF Math Olympiad</li><li>Represented at the district level in cricket</li><li>Represented at the district level in kabaddi</li></ul>
           </article>
           <p class="muted mono" style="margin-top:12px">Rendered in-browser from ${profile.resume} — use DOWNLOAD PDF for the original file.</p>`;
-        case 'settings': return `<div class="window-kicker">CONTROL CENTER // PERSONALIZATION</div><h2>System settings</h2><p>Customize the browser-based Stark desktop. Preferences are stored on this device.</p><div class="setting-row"><div><strong>Visual profile</strong><small>Color and interface treatment</small></div><select id="themeSelect" aria-label="Visual profile"><option value="stark">Stark HUD / J.A.R.V.I.S.</option><option value="ironman">Iron Man / Armor</option><option value="stealth">Stealth Blue</option><option value="workshop">Workshop Amber</option></select></div><div class="setting-row"><div><strong>Reduce animation</strong><small>Turn off non-essential motion</small></div><button class="toggle" id="motionToggle" type="button" aria-label="Toggle reduced motion" aria-pressed="${!!preferences.reduceMotion}"></button></div><div class="section-rule"></div><div class="window-kicker">SESSION INFORMATION</div><div class="info-grid"><div class="info-tile"><small>Environment</small><strong>Browser-based Linux UI simulation</strong></div><div class="info-tile"><small>Persistence</small><strong>Local browser storage</strong></div><div class="info-tile"><small>Network</small><strong id="settingsNetwork">${navigator.onLine?'Online':'Offline'}</strong></div><div class="info-tile"><small>Execution</small><strong>Portfolio command sandbox</strong></div></div>`;
+        case 'settings': return `<div class="window-kicker">SETTINGS</div><h2>System settings</h2><p>Customize the browser-based Stark desktop. Preferences are stored on this device.</p><div class="setting-row"><div><strong>Visual profile</strong><small>Color and interface treatment</small></div><select id="themeSelect" aria-label="Visual profile"><option value="stark">Stark HUD / J.A.R.V.I.S.</option><option value="ironman">Iron Man / Armor</option><option value="stealth">Stealth Blue</option><option value="workshop">Workshop Amber</option></select></div><div class="setting-row"><div><strong>Reduce animation</strong><small>Turn off non-essential motion</small></div><button class="toggle" id="motionToggle" type="button" aria-label="Toggle reduced motion" aria-pressed="${!!preferences.reduceMotion}"></button></div><div class="section-rule"></div><div class="window-kicker">SESSION INFORMATION</div><div class="info-grid"><div class="info-tile"><small>Environment</small><strong>Browser-based Linux UI simulation</strong></div><div class="info-tile"><small>Persistence</small><strong>Local browser storage</strong></div><div class="info-tile"><small>Network</small><strong id="settingsNetwork">${navigator.onLine?'Online':'Offline'}</strong></div><div class="info-tile"><small>Execution</small><strong>Portfolio command sandbox</strong></div></div>`;
         case 'readme': return `<div class="window-kicker">WELCOME // OPERATOR GUIDE</div><h2>Welcome to Stark OS</h2><p>This is Nirav Sharma's portfolio presented as a Linux desktop environment. Use the dock, desktop shortcuts or Activities to open applications.</p><div class="info-grid"><div class="info-tile"><small>Launch apps</small><strong>Activities or dock icons</strong></div><div class="info-tile"><small>Open terminal</small><strong>Ctrl + Alt + T</strong></div><div class="info-tile"><small>Search apps</small><strong>Ctrl + K</strong></div></div><div class="action-row"><button class="action-btn" data-open-app="terminal">OPEN TERMINAL</button><button class="action-btn secondary" data-open-app="about">ABOUT NIRAV</button></div>`;
         default: return `<h2>Application unavailable</h2><p>This app is not part of the portfolio environment.</p>`;
       }
@@ -845,7 +891,7 @@
 
     function createWindow(id) {
       const app=apps.find(a=>a.id===id);if(!app)return null;
-      const el=document.createElement('section');el.className='app-window';el.dataset.app=id;el.setAttribute('role','dialog');el.setAttribute('aria-label',app.name);el.style.zIndex=String(++zIndex);
+      const el=document.createElement('section');el.className='app-window';el.dataset.app=id;el.setAttribute('role','region');el.setAttribute('aria-labelledby','win-'+id+'-title');el.style.zIndex=String(++zIndex);
       el.innerHTML=titlebar(id,app.name,app.icon)+`<div class="window-content" data-window-content tabindex="-1">${appContent(id)}</div><div class="resize-handle" aria-hidden="true"></div>`;
       windowsLayer.append(el);
       if(!isSmall()){
@@ -872,10 +918,21 @@
       if(existing&&focusedApp===id&&!existing.minimized&&!existing.closing&&!existing.minimizing)minimizeWindow(id);
       else openApp(id);
     }
+    function focusReturnTarget(id) {
+      return document.querySelector(`.dock-button[data-app="${id}"]`)
+        || document.querySelector(`.primary-nav [data-open="${id}"]`)
+        || document.querySelector(`.desktop-icon[data-open="${id}"]`);
+    }
     function finishClosingWindow(id,item) {
       if(appWindows.get(id)!==item)return;
+      const hadFocus=item.el.contains(document.activeElement);
       item.closing=false;clearWindowMotion(item);item.el.remove();appWindows.delete(id);
-      if(focusedApp===id){focusedApp=null;const remaining=[...appWindows.values()].filter(x=>!x.minimized&&!x.minimizing&&!x.closing);if(remaining.length){const next=remaining[remaining.length-1].id;focusWindow(next);focusWindowContent(next);}else{setTopApp(null);document.querySelector(`.dock-button[data-app="${id}"]`)?.focus({preventScroll:true});}}
+      if(focusedApp===id){
+        focusedApp=null;setTopApp(null);
+        const remaining=[...appWindows.values()].filter(x=>!x.minimized&&!x.minimizing&&!x.closing);
+        if(remaining.length){const next=remaining[remaining.length-1].id;focusWindow(next);focusWindowContent(next);}
+        else if(hadFocus)focusReturnTarget(id)?.focus({preventScroll:true});
+      }
       updateDockRunning();
     }
     function closeWindow(id) {
@@ -892,7 +949,7 @@
       item.minimizing=true;
       if(focusedApp===id){focusedApp=null;setTopApp(null);}
       updateDockRunning();
-      if(document.activeElement?.closest?.('.app-window')===item.el)document.querySelector(`.dock-button[data-app="${id}"]`)?.focus({preventScroll:true});
+      if(document.activeElement?.closest?.('.app-window')===item.el)focusReturnTarget(id)?.focus({preventScroll:true});
       playWindowMotion(item,'minimizing',()=>{
         if(!item.minimizing||appWindows.get(id)!==item)return;
         item.minimizing=false;item.minimized=true;item.el.classList.add('hidden');updateDockRunning();
@@ -1215,7 +1272,7 @@
     $('#activitiesSearch').addEventListener('input',e=>renderLauncher(e.target.value));
     $('#launcherGrid').addEventListener('click',e=>{const id=e.target.closest('[data-launch-app]')?.dataset.launchApp;if(id){toggleActivities(false);openApp(id);}});
     $('#dock').addEventListener('click',e=>{const id=e.target.closest('[data-app]')?.dataset.app;if(id==='activities')toggleActivities();else if(id)toggleApp(id);});
-    desktopArea.addEventListener('click',e=>{const id=e.target.closest('[data-open]')?.dataset.open;if(id)openApp(id);});
+    desktop.addEventListener('click',e=>{const id=e.target.closest('[data-open]')?.dataset.open;if(id)openApp(id);});
     $('#quickButton').addEventListener('click',()=>{const p=$('#quickPanel');const open=!p.classList.contains('open');closeFloatingPanels();p.classList.toggle('open',open);$('#quickButton').setAttribute('aria-expanded',String(open));});
     $('#clockButton').addEventListener('click',()=>{const p=$('#calendarPanel');const open=!p.classList.contains('open');closeFloatingPanels();p.classList.toggle('open',open);$('#clockButton').setAttribute('aria-expanded',String(open));});
     $('#quickPanel').addEventListener('click',e=>{const action=e.target.closest('[data-quick]')?.dataset.quick;if(!action)return;if(action==='theme'){const list=['stark','ironman','stealth','workshop'];preferences.theme=list[(list.indexOf(preferences.theme)+1)%list.length];applyPreferences();notify('Visual profile',themeLabels[preferences.theme]+' activated.');}if(action==='terminal')openApp('terminal');if(action==='voice'){openApp('jarvis');setTimeout(()=>{const j=appWindows.get('jarvis');if(j)playBriefing(j.el);},100);}});
@@ -1227,7 +1284,12 @@
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('#quickPanel,#quickButton,#calendarPanel,#clockButton'))closeFloatingPanels();});
     document.addEventListener('keydown',e=>{
       const typing=e.target instanceof HTMLElement&&(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.target.isContentEditable);
-      if(e.key==='Escape'){const wasOpen=$('#activitiesOverlay').classList.contains('open');toggleActivities(false);closeFloatingPanels();if(wasOpen)$('#activitiesButton').focus({preventScroll:true});return;}
+      if(e.key==='Escape'){
+        if($('#activitiesOverlay').classList.contains('open')){toggleActivities(false);$('#activitiesButton').focus({preventScroll:true});return;}
+        if($('#quickPanel').classList.contains('open')||$('#calendarPanel').classList.contains('open')){closeFloatingPanels();return;}
+        if(focusedApp&&!typing)closeWindow(focusedApp);
+        return;
+      }
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();toggleActivities();return;}
       if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==='t'){e.preventDefault();openApp('terminal');return;}
       if(e.key==='F1'&&!typing){e.preventDefault();openApp('readme');return;}
@@ -1244,15 +1306,18 @@
       $('#calendarDate').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).format(now);
     }
     updateClock();setInterval(updateClock,15000);
+    const urlParams=new URLSearchParams(location.search);
     const firstVisit=!readStore('nirav021-starkos-welcomed',false);
-    if(firstVisit)writeStore('nirav021-starkos-welcomed',true);
+    const forceBoot=urlParams.has('boot');
+    const skipBootRequested=urlParams.has('skipBoot')||windowMotionDisabled();
+    const shouldBoot=firstVisit||forceBoot;
     function finishBoot() {
       if(!loginReady)return;
+      writeStore('nirav021-starkos-welcomed',true);
       loginTimers.forEach(clearTimeout);clearInterval(loginProgressTimer);
       const screen=$('#bootScreen');if(!screen||screen.classList.contains('done'))return;
       screen.classList.add('done');setTimeout(()=>screen.remove(),550);
       setTimeout(()=>notify(preferences.theme==='ironman'?'IRON MAN ARMOR READY':'J.A.R.V.I.S. online',preferences.theme==='ironman'?'Mark 021 suit interface initialized. Press Ctrl+Alt+T for the armor console or Ctrl+K to search.':'Stark desktop initialized. Press Ctrl+Alt+T for Terminal or Ctrl+K to search.'),380);
-      if(firstVisit)setTimeout(()=>openApp('readme'),650);
     }
     // Login reveal is locked to the reactor SVG timeline (5.6s): 71% = core starts
     // revealing (3,976ms), 90% = core pops in (5,040ms) -> show the login card then.
@@ -1269,7 +1334,9 @@
       const btn=$('#enterDesktop');btn.disabled=false;btn.focus({preventScroll:true});
     }
     document.addEventListener('keydown',e=>{if(e.key==='Enter'&&loginReady&&e.target.id==='enterDesktop')finishBoot();});
-    if(windowMotionDisabled()||new URLSearchParams(location.search).has('skipBoot')) {
+    if(!shouldBoot) {
+      $('#bootScreen')?.remove();
+    } else if(skipBootRequested) {
       showLogin(true);
     } else {
       // Restart the SVG animations now so CSS and JS share the same t=0.
