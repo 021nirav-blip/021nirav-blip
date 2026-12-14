@@ -918,13 +918,22 @@
       if(existing&&focusedApp===id&&!existing.minimized&&!existing.closing&&!existing.minimizing)minimizeWindow(id);
       else openApp(id);
     }
+    function focusReturnTarget(id) {
+      return document.querySelector(`.dock-button[data-app="${id}"]`)
+        || document.querySelector(`.primary-nav [data-open="${id}"]`)
+        || document.querySelector(`.desktop-icon[data-open="${id}"]`);
+    }
     function finishClosingWindow(id,item) {
       if(appWindows.get(id)!==item)return;
       const hadFocus=item.el.contains(document.activeElement);
       item.closing=false;clearWindowMotion(item);item.el.remove();appWindows.delete(id);
-      if(focusedApp===id){focusedApp=null;setTopApp(null);}
+      if(focusedApp===id){
+        focusedApp=null;setTopApp(null);
+        const remaining=[...appWindows.values()].filter(x=>!x.minimized&&!x.minimizing&&!x.closing);
+        if(remaining.length){const next=remaining[remaining.length-1].id;focusWindow(next);focusWindowContent(next);}
+        else if(hadFocus)focusReturnTarget(id)?.focus({preventScroll:true});
+      }
       updateDockRunning();
-      if(hadFocus)document.querySelector(`.dock-button[data-app="${id}"]`)?.focus({preventScroll:true});
     }
     function closeWindow(id) {
       const item=appWindows.get(id);if(!item||item.closing)return;
@@ -940,7 +949,7 @@
       item.minimizing=true;
       if(focusedApp===id){focusedApp=null;setTopApp(null);}
       updateDockRunning();
-      if(document.activeElement?.closest?.('.app-window')===item.el)document.querySelector(`.dock-button[data-app="${id}"]`)?.focus({preventScroll:true});
+      if(document.activeElement?.closest?.('.app-window')===item.el)focusReturnTarget(id)?.focus({preventScroll:true});
       playWindowMotion(item,'minimizing',()=>{
         if(!item.minimizing||appWindows.get(id)!==item)return;
         item.minimizing=false;item.minimized=true;item.el.classList.add('hidden');updateDockRunning();
