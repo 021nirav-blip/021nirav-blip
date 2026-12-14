@@ -40,7 +40,7 @@
       --env-grid:52px; --env-tempo:.78; --env-cast:rgba(255,150,70,.18);
     }
     * { box-sizing:border-box; }
-    html,body { width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-ui); }
+    html,body { width:100%;height:100%;margin:0;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:var(--font-ui); }
     body { user-select:none; -webkit-font-smoothing:antialiased; }
     button,input { font:inherit; }
     button { color:inherit; }
@@ -304,6 +304,7 @@
     @media (max-width:850px) { .reactor-wrap { width:38vw;right:20px;opacity:.45; }.desktop-intro { left:clamp(78px,13vw,130px);top:26vh;max-width:360px; }.desktop-intro h1 { font-size:clamp(30px,7vw,48px); }.hud-corner { display:none; }.top-center { display:none; } }
     @media (max-width:700px) { .top-title { display:none; } }
     @media (max-width:620px) {
+      .desktop { height:auto;min-height:100dvh;overflow:visible; }
       .topbar { padding:0 7px; }.top-right { gap:2px; }.top-right .status-pill,.top-right .hide-mobile { display:none; }.brand-mark { font-size:9px; }.top-title { display:none; }.clock-button { min-width:auto;font-size:10px; }
       .dock { top:auto;left:50%;transform:translateX(-50%);bottom:9px;width:auto;height:57px;flex-direction:row;padding:6px 8px;border-radius:15px;gap:4px;max-width:calc(100vw - 18px); }.dock-button { width:39px;height:39px; }.dock-button::before { display:none; }.dock-spacer,.dock-rule { display:none; }.dock-button .icon { width:19px;height:19px; }
       .desktop-area { inset:calc(var(--topbar) + var(--navh) + 8px) 6px 72px 6px; }.desktop-icons { left:8px;top:8px;grid-template-columns:66px;gap:5px; }.desktop-icon { width:62px;min-height:63px;font-size:9px; }.desktop-icon .icon { width:23px;height:23px; }.desktop-intro { top:24vh;left:80px;right:10px;max-width:none; }.desktop-intro h1 { font-size:clamp(29px,9vw,42px); }.desktop-intro p { font-size:11px; }.desktop-meta { gap:8px;font-size:8px; }.reactor-wrap { top:39%;right:-42px;width:65vw;opacity:.23; }
