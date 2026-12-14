@@ -21,7 +21,7 @@
       --cyan:#4be1f4; --cyan-soft:rgba(75,225,244,.12); --gold:#ffbd68;
       --red:#ff6170; --text:#e7f4fa; --muted:#88a3b4; --muted-2:#7d9bb0;
       --shadow:0 24px 70px rgba(0,0,0,.5),0 0 0 1px rgba(75,225,244,.13);
-      --topbar:36px; --radius:12px;
+      --topbar:36px; --navh:34px; --radius:12px;
       --font-ui:'Manrope',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
       /* Environment signature: the profile sets the room's floor density, ambient
          tempo and edge light. Consequential Rooms multiplies these at runtime. */
@@ -117,6 +117,11 @@
     .status-pill { color:var(--muted);display:flex;align-items:center;gap:5px; }
     .status-pill .icon { width:14px;height:14px; }
     .clock-button { color:#e2edf4;min-width:118px;justify-content:center; }
+    .primary-nav { position:absolute;z-index:690;inset:var(--topbar) 0 auto;height:var(--navh);display:flex;align-items:center;gap:2px;padding:0 10px;background:rgba(3,9,16,.72);border-bottom:1px solid rgba(111,203,223,.14);backdrop-filter:blur(18px);overflow-x:auto;scrollbar-width:none; }
+    .primary-nav::-webkit-scrollbar { display:none; }
+    .primary-nav button { flex:none;border:0;background:transparent;color:#b9d2de;padding:7px 10px;border-radius:6px;cursor:pointer;font:600 13px var(--font-ui); }
+    .primary-nav button:hover { color:var(--text);background:rgba(75,225,244,.09); }
+    .primary-nav button[aria-current="true"] { color:var(--cyan);background:rgba(75,225,244,.12); }
 
     .dock { position:absolute;z-index:100;left:50%;transform:translateX(-50%);bottom:12px;width:auto;max-width:calc(100vw - 24px);border:1px solid rgba(97,206,231,.2);border-radius:17px;background:rgba(5,16,27,.68);backdrop-filter:blur(20px);box-shadow:0 14px 44px rgba(0,0,0,.32);display:flex;flex-direction:row;align-items:center;padding:8px;gap:7px; }
     .dock-spacer { flex:1; }
@@ -128,7 +133,7 @@
     .dock-button:hover::before { opacity:1;transform:translate(-50%,0); }
     .dock-rule { width:1px;height:26px;background:var(--line);margin:0 3px; }
 
-    .desktop-area { position:absolute;inset:calc(var(--topbar) + 12px) 14px 78px 14px;z-index:2; }
+    .desktop-area { position:absolute;inset:calc(var(--topbar) + var(--navh) + 12px) 14px 78px 14px;z-index:2; }
     .desktop-icons { position:absolute;top:18px;left:12px;display:grid;grid-template-columns:82px;gap:11px;z-index:3; }
     .desktop-icon { width:78px;min-height:72px;padding:7px 5px;border:1px solid transparent;border-radius:9px;background:transparent;color:#d5e7ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center;font-size:10px;text-shadow:0 1px 4px #000; }
     .desktop-icon:hover,.desktop-icon:focus-visible { background:rgba(65,193,221,.12);border-color:var(--line); }
@@ -301,7 +306,7 @@
     @media (max-width:620px) {
       .topbar { padding:0 7px; }.top-right { gap:2px; }.top-right .status-pill,.top-right .hide-mobile { display:none; }.brand-mark { font-size:9px; }.top-title { display:none; }.clock-button { min-width:auto;font-size:10px; }
       .dock { top:auto;left:50%;transform:translateX(-50%);bottom:9px;width:auto;height:57px;flex-direction:row;padding:6px 8px;border-radius:15px;gap:4px;max-width:calc(100vw - 18px); }.dock-button { width:39px;height:39px; }.dock-button::before { display:none; }.dock-spacer,.dock-rule { display:none; }.dock-button .icon { width:19px;height:19px; }
-      .desktop-area { inset:calc(var(--topbar) + 8px) 6px 72px 6px; }.desktop-icons { left:8px;top:8px;grid-template-columns:66px;gap:5px; }.desktop-icon { width:62px;min-height:63px;font-size:9px; }.desktop-icon .icon { width:23px;height:23px; }.desktop-intro { top:24vh;left:80px;right:10px;max-width:none; }.desktop-intro h1 { font-size:clamp(29px,9vw,42px); }.desktop-intro p { font-size:11px; }.desktop-meta { gap:8px;font-size:8px; }.reactor-wrap { top:39%;right:-42px;width:65vw;opacity:.23; }
+      .desktop-area { inset:calc(var(--topbar) + var(--navh) + 8px) 6px 72px 6px; }.desktop-icons { left:8px;top:8px;grid-template-columns:66px;gap:5px; }.desktop-icon { width:62px;min-height:63px;font-size:9px; }.desktop-icon .icon { width:23px;height:23px; }.desktop-intro { top:24vh;left:80px;right:10px;max-width:none; }.desktop-intro h1 { font-size:clamp(29px,9vw,42px); }.desktop-intro p { font-size:11px; }.desktop-meta { gap:8px;font-size:8px; }.reactor-wrap { top:39%;right:-42px;width:65vw;opacity:.23; }
       .app-window { left:7px!important;top:7px!important;width:calc(100% - 14px)!important;height:calc(100% - 14px)!important;min-width:0;min-height:0;border-radius:10px; }.app-window.maximized { left:7px!important;top:7px!important;width:calc(100% - 14px)!important;height:calc(100% - 14px)!important; }.window-titlebar { height:42px;min-height:42px; }.window-tag { display:none; }.window-content { padding:17px 15px 23px; }.project-list,.data-grid { grid-template-columns:1fr; }.info-grid { grid-template-columns:1fr 1fr; }.file-browser { grid-template-columns:104px 1fr; }.file-list { grid-template-columns:repeat(2,minmax(0,1fr)); }.resize-handle { display:none; }
       .overlay { padding:10px; }.overlay-panel { padding:15px;max-height:94%; }.launcher-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; }.launcher-app { min-height:85px;font-size:10px; }.quick-panel { top:41px;right:7px; }.calendar-panel { right:7px;top:41px; }.toast-stack { right:8px;bottom:76px; }.toast { min-width:0;max-width:calc(100vw - 24px);padding:8px 10px; }.toast span { font-size:9px; }
       html[data-theme="ironman"] .reactor-wrap { right:-10px;width:58vw;opacity:.65; } html[data-theme="workshop"] .reactor-wrap { right:-10px;width:58vw;opacity:.25; }
@@ -403,6 +408,14 @@
       </div>
     </header>
 
+    <nav class="primary-nav" aria-label="Primary">
+      <button type="button" data-open="about">About</button>
+      <button type="button" data-open="projects">Projects</button>
+      <button type="button" data-open="experience">Experience</button>
+      <button type="button" data-open="resume">Resume</button>
+      <button type="button" data-open="contact">Contact</button>
+    </nav>
+
     <nav class="dock" id="dock" aria-label="Application dock">
       <button class="dock-button" data-app="activities" data-label="Activities" aria-label="Open Activities"><svg class="icon"><use href="#i-grid"/></svg></button>
       <div class="dock-rule"></div>
@@ -421,7 +434,7 @@
       <div class="desktop-icons">
         <button class="desktop-icon" data-open="about"><svg class="icon"><use href="#i-user"/></svg><span>About Me</span></button>
         <button class="desktop-icon" data-open="projects"><svg class="icon"><use href="#i-code"/></svg><span>Projects</span></button>
-        <button class="desktop-icon" data-open="files"><svg class="icon"><use href="#i-folder"/></svg><span>Home</span></button>
+        <button class="desktop-icon" data-open="files"><svg class="icon"><use href="#i-folder"/></svg><span>Files</span></button>
         <button class="desktop-icon" data-open="terminal"><svg class="icon"><use href="#i-terminal"/></svg><span>Terminal</span></button>
         <button class="desktop-icon" data-open="resume"><svg class="icon"><use href="#i-file"/></svg><span>Resume</span></button>
       </div>
@@ -779,7 +792,12 @@
     function updateDockRunning() {
       $$('.dock-button[data-app]').forEach(b=>{
         const item=appWindows.get(b.dataset.app);b.classList.toggle('running',!!item);
-        b.classList.toggle('active',!!item&&focusedApp===b.dataset.app&&!item.minimized);
+        const active=!!item&&focusedApp===b.dataset.app&&!item.minimized;
+        b.classList.toggle('active',active);
+        if(active)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+      });
+      $$('.primary-nav [data-open]').forEach(b=>{
+        if(focusedApp===b.dataset.open)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
       });
       // Stage light: room dims while any window is actually on screen.
       $('#desktop').classList.toggle('is-focus',[...appWindows.values()].some(w=>!w.minimized&&!w.closing&&!w.minimizing));
@@ -1221,7 +1239,7 @@
     $('#activitiesSearch').addEventListener('input',e=>renderLauncher(e.target.value));
     $('#launcherGrid').addEventListener('click',e=>{const id=e.target.closest('[data-launch-app]')?.dataset.launchApp;if(id){toggleActivities(false);openApp(id);}});
     $('#dock').addEventListener('click',e=>{const id=e.target.closest('[data-app]')?.dataset.app;if(id==='activities')toggleActivities();else if(id)toggleApp(id);});
-    desktopArea.addEventListener('click',e=>{const id=e.target.closest('[data-open]')?.dataset.open;if(id)openApp(id);});
+    desktop.addEventListener('click',e=>{const id=e.target.closest('[data-open]')?.dataset.open;if(id)openApp(id);});
     $('#quickButton').addEventListener('click',()=>{const p=$('#quickPanel');const open=!p.classList.contains('open');closeFloatingPanels();p.classList.toggle('open',open);$('#quickButton').setAttribute('aria-expanded',String(open));});
     $('#clockButton').addEventListener('click',()=>{const p=$('#calendarPanel');const open=!p.classList.contains('open');closeFloatingPanels();p.classList.toggle('open',open);$('#clockButton').setAttribute('aria-expanded',String(open));});
     $('#quickPanel').addEventListener('click',e=>{const action=e.target.closest('[data-quick]')?.dataset.quick;if(!action)return;if(action==='theme'){const list=['stark','ironman','stealth','workshop'];preferences.theme=list[(list.indexOf(preferences.theme)+1)%list.length];applyPreferences();notify('Visual profile',themeLabels[preferences.theme]+' activated.');}if(action==='terminal')openApp('terminal');if(action==='voice'){openApp('jarvis');setTimeout(()=>{const j=appWindows.get('jarvis');if(j)playBriefing(j.el);},100);}});
