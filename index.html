@@ -333,6 +333,7 @@
     .window-control { width:31px;height:28px; }
     .dock-button:hover::before,.dock-button:focus-visible::before { opacity:1;transform:translate(-50%,0); }
     .desktop-intro h1,.desktop-intro p { pointer-events:auto;user-select:text; }
+    .desktop-intro .intro-actions { pointer-events:auto; margin-top:20px; }
     a.action-btn { display:inline-flex;align-items:center;text-decoration:none; }
     .window-content a:not(.action-btn) { text-underline-offset:3px; }
     .window-content a:not(.action-btn):hover { text-decoration:underline; }
@@ -428,6 +429,11 @@
         <div class="eyebrow">STARK INDUSTRIES // PERSONAL R&amp;D</div>
         <h1>NIRAV<br/><span>SHARMA_021</span></h1>
         <p>Developer. Open-source contributor. Building AI-powered tools and software that solves real problems.</p>
+        <div class="action-row intro-actions">
+          <button class="action-btn" type="button" data-open="projects">VIEW PROJECTS ↗</button>
+          <button class="action-btn secondary" type="button" data-open="resume">VIEW RESUME</button>
+          <button class="action-btn secondary" type="button" data-open="contact">CONTACT</button>
+        </div>
         <div class="intro-line"></div>
         <div class="desktop-meta"><span>LOCATION <b>JAIPUR, IN</b></span><span>ROLE <b>STUDENT DEVELOPER</b></span></div>
       </div>
@@ -1244,15 +1250,18 @@
       $('#calendarDate').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).format(now);
     }
     updateClock();setInterval(updateClock,15000);
+    const urlParams=new URLSearchParams(location.search);
     const firstVisit=!readStore('nirav021-starkos-welcomed',false);
-    if(firstVisit)writeStore('nirav021-starkos-welcomed',true);
+    const forceBoot=urlParams.has('boot');
+    const skipBootRequested=urlParams.has('skipBoot')||windowMotionDisabled();
+    const shouldBoot=firstVisit||forceBoot;
     function finishBoot() {
       if(!loginReady)return;
+      writeStore('nirav021-starkos-welcomed',true);
       loginTimers.forEach(clearTimeout);clearInterval(loginProgressTimer);
       const screen=$('#bootScreen');if(!screen||screen.classList.contains('done'))return;
       screen.classList.add('done');setTimeout(()=>screen.remove(),550);
       setTimeout(()=>notify(preferences.theme==='ironman'?'IRON MAN ARMOR READY':'J.A.R.V.I.S. online',preferences.theme==='ironman'?'Mark 021 suit interface initialized. Press Ctrl+Alt+T for the armor console or Ctrl+K to search.':'Stark desktop initialized. Press Ctrl+Alt+T for Terminal or Ctrl+K to search.'),380);
-      if(firstVisit)setTimeout(()=>openApp('readme'),650);
     }
     // Login reveal is locked to the reactor SVG timeline (5.6s): 71% = core starts
     // revealing (3,976ms), 90% = core pops in (5,040ms) -> show the login card then.
@@ -1269,7 +1278,9 @@
       const btn=$('#enterDesktop');btn.disabled=false;btn.focus({preventScroll:true});
     }
     document.addEventListener('keydown',e=>{if(e.key==='Enter'&&loginReady&&e.target.id==='enterDesktop')finishBoot();});
-    if(windowMotionDisabled()||new URLSearchParams(location.search).has('skipBoot')) {
+    if(!shouldBoot) {
+      $('#bootScreen')?.remove();
+    } else if(skipBootRequested) {
       showLogin(true);
     } else {
       // Restart the SVG animations now so CSS and JS share the same t=0.
